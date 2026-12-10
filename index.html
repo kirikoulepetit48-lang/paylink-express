@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>PayLink Express - Vendez sur WhatsApp et TikTok avec un simple lien</title>
+  <meta name="description" content="Créez un lien de commande en 30 secondes, partagez-le en bio ou en statut et recevez vos commandes sur WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="entete">
+    <div class="wrap entete-barre">
+      <a class="logo" href="index.html" aria-label="PayLink Express, accueil">
+        <span class="logo-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span>PayLink<span class="logo-texte-long"> Express</span></span>
+      </a>
+      <div class="entete-actions">
+        <a class="btn btn-contour btn-petit" href="login.html" data-bientot>Connexion</a>
+        <a class="btn btn-primaire btn-petit" href="login.html" data-bientot>Créer mon premier lien<span class="cache-mobile">&nbsp;gratuitement</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="wrap hero-grille">
+        <div>
+          <h1>Vendez vos produits sur WhatsApp et TikTok avec un simple lien</h1>
+          <p class="hero-sous-titre">Ajoutez une photo, un prix et votre numéro WhatsApp. Vous obtenez une page d'achat prête à partager, et chaque commande vous arrive directement sur votre téléphone.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primaire" href="login.html" data-bientot>Créer mon premier lien gratuitement</a>
+            <a class="btn btn-contour" href="#comment">Voir comment ça marche</a>
+          </div>
+          <p class="hero-note">Gratuit jusqu'à 3 liens actifs. Aucune carte bancaire demandée.</p>
+        </div>
+
+        <!-- Aperçu interactif d'une fiche produit -->
+        <div class="telephone" aria-label="Aperçu d'une fiche produit">
+          <div class="telephone-ecran">
+            <div class="telephone-barre">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <span>votre-boutique/pagne-wax</span>
+            </div>
+            <div class="produit-photo" role="img" aria-label="Photo du produit : pagne wax"></div>
+            <div class="produit-corps">
+              <h2 class="produit-titre" style="font-size:1.1rem">Pagne Wax Premium, 6 yards</h2>
+              <p class="produit-prix" id="prixUnitaire">28,00 $</p>
+              <p class="produit-desc">Coton 100 %, motifs wax. Livraison à Lubumbashi sous 48 h.</p>
+
+              <div class="ligne-quantite">
+                <span id="libQuantite">Quantité</span>
+                <div class="quantite" role="group" aria-labelledby="libQuantite">
+                  <button type="button" id="moins" aria-label="Diminuer la quantité">&minus;</button>
+                  <output id="quantite" aria-live="polite">1</output>
+                  <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
+                </div>
+              </div>
+
+              <p class="paiement-titre" id="libPaiement">Moyen de paiement</p>
+              <div class="paiement-liste" role="radiogroup" aria-labelledby="libPaiement">
+                <label class="pastille"><input type="radio" name="paiement" value="M-Pesa" checked><span>M-Pesa</span></label>
+                <label class="pastille"><input type="radio" name="paiement" value="Airtel Money"><span>Airtel Money</span></label>
+                <label class="pastille"><input type="radio" name="paiement" value="Orange Money"><span>Orange Money</span></label>
+                <label class="pastille"><input type="radio" name="paiement" value="Paiement à la livraison"><span>À la livraison</span></label>
+              </div>
+
+              <div class="total"><span>Total</span><strong id="total">28,00 $</strong></div>
+              <button type="button" class="btn btn-primaire btn-plein" id="commander">Commander maintenant</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="comment">
+      <div class="wrap">
+        <h2>Comment ça marche</h2>
+        <p class="section-intro">Trois étapes, et votre produit est en vente.</p>
+        <ol class="etapes">
+          <li class="etape">
+            <span class="etape-numero" aria-hidden="true">1</span>
+            <div>
+              <h3>Créez votre lien en 30 secondes</h3>
+              <p>Ajoutez la photo, le prix et votre numéro WhatsApp. Votre page d'achat est prête.</p>
+            </div>
+          </li>
+          <li class="etape">
+            <span class="etape-numero" aria-hidden="true">2</span>
+            <div>
+              <h3>Partagez-le en bio ou en statut</h3>
+              <p>Collez le lien dans votre bio TikTok, votre statut WhatsApp ou une publication Facebook et Instagram.</p>
+            </div>
+          </li>
+          <li class="etape">
+            <span class="etape-numero" aria-hidden="true">3</span>
+            <div>
+              <h3>Encaissez vos ventes</h3>
+              <p>Chaque commande arrive dans votre tableau de bord et sur WhatsApp, avec le moyen de paiement choisi par le client.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="tarifs" style="background:var(--ciel)">
+      <div class="wrap">
+        <h2>Des tarifs simples</h2>
+        <p class="section-intro">Commencez gratuitement. Passez en Pro quand vos ventes grandissent.</p>
+        <div class="tarifs">
+          <article class="plan plan-gratuit">
+            <h3>Gratuit</h3>
+            <p class="plan-prix">0 $ <small>/ mois</small></p>
+            <ul class="plan-liste">
+              <li>Jusqu'à 3 liens actifs</li>
+              <li>Page d'achat adaptée au mobile</li>
+              <li>Commandes dans votre tableau de bord</li>
+              <li>Confirmation par WhatsApp</li>
+            </ul>
+            <a class="btn btn-contour btn-plein" href="login.html" data-bientot>Commencer gratuitement</a>
+          </article>
+
+          <article class="plan plan-pro">
+            <span class="plan-etiquette">Le plus choisi</span>
+            <h3>Pro</h3>
+            <p class="plan-prix">9 $ <small>/ mois</small></p>
+            <ul class="plan-liste">
+              <li>Liens illimités</li>
+              <li>Reçu PDF automatique</li>
+              <li>Statistiques avancées</li>
+              <li>Tout le plan Gratuit</li>
+            </ul>
+            <a class="btn btn-primaire btn-plein" href="login.html" data-bientot>Passer en Pro</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="appel">
+      <div class="wrap">
+        <h2>Votre premier lien est à 30 secondes</h2>
+        <p>Pas de site à construire, pas de logiciel à installer. Un lien, et vos clients commandent.</p>
+        <a class="btn btn-clair" href="login.html" data-bientot>Créer mon premier lien gratuitement</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pied">
+    <div class="wrap pied-barre">
+      <span>PayLink Express, 2026</span>
+      <span>Fait pour les vendeurs en ligne francophones</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    /* Aperçu interactif : quantité, total et bouton */
+    (function () {
+      var PRIX = 28, DEVISE = "USD", qte = 1;
+      var elQte = document.getElementById("quantite");
+      var elTotal = document.getElementById("total");
+
+      function maj() {
+        elQte.textContent = qte;
+        elTotal.textContent = PayLink.prix(PRIX * qte, DEVISE);
+      }
+
+      document.getElementById("moins").addEventListener("click", function () {
+        if (qte > 1) { qte--; maj(); }
+      });
+      document.getElementById("plus").addEventListener("click", function () {
+        if (qte < 20) { qte++; maj(); }
+      });
+      document.getElementById("commander").addEventListener("click", function () {
+        var moyen = document.querySelector('input[name="paiement"]:checked').value;
+        PayLink.toast("Aperçu : vos clients commandent ainsi (" + moyen + ").");
+      });
+
+      document.getElementById("prixUnitaire").textContent = PayLink.prix(PRIX, DEVISE);
+      maj();
+    })();
+  </script>
+</body>
+  </html>
+  
