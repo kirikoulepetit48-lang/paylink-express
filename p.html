@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>Commander - PayLink Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--ciel); padding-bottom: 110px; }
+    .toasts { bottom: 100px; }
+    .conteneur { max-width: 520px; margin: 0 auto; }
+    .mini-entete { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: var(--blanc); border-bottom: 1px solid var(--ligne); }
+    .mini-entete .logo { font-size: 1rem; }
+    .mini-note { font-size: .82rem; color: var(--gris); }
+
+    .photo { aspect-ratio: 4 / 3; width: 100%; border-radius: 0 0 28px 28px; }
+    .fiche { padding: 22px 20px 4px; }
+    .fiche h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; }
+    .fiche-prix { margin-top: 8px; font: 800 1.9rem/1 var(--police-titre); color: var(--corail); }
+    .fiche-desc { margin-top: 12px; color: var(--gris); }
+    .fiche-vendeur { margin-top: 10px; font-size: .88rem; color: var(--gris); }
+
+    .bloc { margin: 18px 20px 0; background: var(--blanc); border: 1px solid var(--ligne); border-radius: 20px; padding: 18px; }
+    .bloc h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+    .qte-ligne { display: flex; align-items: center; justify-content: space-between; }
+    .qte-ligne .quantite button { width: 48px; height: 48px; font-size: 1.4rem; }
+    .qte-ligne .quantite output { min-width: 44px; font-size: 1.1rem; }
+
+    .champ { display: block; margin-top: 14px; }
+    .champ:first-of-type { margin-top: 0; }
+    .champ > span { display: block; font-size: .9rem; font-weight: 700; margin-bottom: 6px; color: var(--nuit); }
+    .champ input { width: 100%; min-height: 52px; padding: 0 14px; border: 1.5px solid var(--ligne); border-radius: 14px; font: 500 1rem/1 var(--police-texte); color: var(--texte); background: var(--blanc); }
+    .champ input:focus { outline: none; border-color: var(--nuit); box-shadow: 0 0 0 3px rgba(18, 32, 74, .15); }
+    .champ.erreur input { border-color: var(--corail); }
+    .message-erreur { margin-top: 6px; font-size: .84rem; font-weight: 600; color: var(--corail-fonce); min-height: 0; }
+
+    .paiements { display: grid; gap: 10px; }
+    .moyen { position: relative; display: block; }
+    .moyen input { position: absolute; opacity: 0; pointer-events: none; }
+    .moyen span { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border: 1.5px solid var(--ligne); border-radius: 14px; font-weight: 600; cursor: pointer; }
+    .moyen span::after { content: ""; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ligne); flex: none; }
+    .moyen input:checked + span { border-color: var(--nuit); background: #f1f4fc; }
+    .moyen input:checked + span::after { border-color: var(--nuit); background: radial-gradient(circle, var(--nuit) 0 45%, transparent 50%); }
+    .moyen input:focus-visible + span { outline: 3px solid var(--corail); outline-offset: 2px; }
+    .note-paiement { margin-top: 12px; font-size: .86rem; color: var(--gris); }
+
+    .barre-achat { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--blanc); border-top: 1px solid var(--ligne); padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+    .barre-achat-interieur { max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    .barre-total { display: grid; line-height: 1.15; }
+    .barre-total small { font-size: .78rem; color: var(--gris); font-weight: 600; }
+    .barre-total strong { font: 800 1.25rem/1.1 var(--police-titre); color: var(--nuit); }
+    .barre-achat .btn { flex: 1; min-height: 54px; }
+
+    .pied-achat { margin: 28px 20px 0; text-align: center; font-size: .84rem; color: var(--gris); }
+    .pied-achat a { color: var(--nuit); font-weight: 700; }
+
+    /* Reçu */
+    .succes { padding: 28px 20px 0; text-align: center; }
+    .succes-icone { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--vert); display: grid; place-items: center; }
+    .succes-icone svg { width: 32px; height: 32px; stroke: var(--blanc); fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+    .succes h1 { font-size: 1.6rem; font-weight: 800; }
+    .succes p { margin-top: 8px; color: var(--gris); }
+    .recu { margin: 22px 20px 0; background: var(--blanc); border-radius: 20px; padding: 20px 18px; border: 1px solid var(--ligne); }
+    .recu-ligne { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--ligne); font-size: .94rem; }
+    .recu-ligne span:first-child { color: var(--gris); flex: none; }
+    .recu-ligne span:last-child { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+    .recu-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; font-weight: 700; }
+    .recu-total strong { font: 800 1.6rem/1 var(--police-titre); color: var(--nuit); }
+    .actions-recu { margin: 20px 20px 0; display: grid; gap: 12px; }
+    .btn-whatsapp { background: var(--vert); color: var(--blanc); }
+    .btn-whatsapp:hover { background: #0f7a4f; }
+    .btn-whatsapp svg { width: 20px; height: 20px; margin-right: 10px; fill: currentColor; }
+
+    /* Choix / absent */
+    .vide { padding: 36px 20px 0; }
+    .vide h1 { font-size: 1.5rem; font-weight: 800; }
+    .vide p { margin-top: 10px; color: var(--gris); }
+    .choix { margin-top: 20px; display: grid; gap: 10px; }
+    .choix a { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 12px; background: var(--blanc); border: 1px solid var(--ligne); border-radius: 16px; text-decoration: none; }
+    .choix .mini { width: 56px; height: 56px; border-radius: 12px; }
+    .choix strong { display: block; color: var(--nuit); }
+    .choix small { color: var(--gris); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="conteneur">
+    <header class="mini-entete">
+      <a class="logo" href="index.html" aria-label="PayLink Express, accueil">
+        <span class="logo-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span>PayLink</span>
+      </a>
+      <span class="mini-note">Commande en 1 minute</span>
+    </header>
+
+    <!-- Aucun produit choisi : liste de démonstration -->
+    <section id="vue-choix" hidden>
+      <div class="vide">
+        <h1>Choisissez un produit de démonstration</h1>
+        <p>Cette page s'ouvre normalement avec le lien d'un vendeur. Pour tester, choisissez un produit :</p>
+        <div class="choix" id="liste-choix"></div>
+      </div>
+    </section>
+
+    <!-- Produit introuvable ou en pause -->
+    <section id="vue-absent" hidden>
+      <div class="vide">
+        <h1 id="absent-titre">Ce produit n'est pas disponible</h1>
+        <p id="absent-texte">Le lien est peut-être incorrect, ou le vendeur a mis la vente en pause. Contactez directement le vendeur pour plus d'informations.</p>
+      </div>
+    </section>
+
+    <!-- Fiche produit et commande -->
+    <section id="vue-produit" hidden>
+      <div class="photo" id="photo" role="img" aria-label="Photo du produit"></div>
+      <div class="fiche">
+        <h1 id="titre"></h1>
+        <p class="fiche-prix" id="prix"></p>
+        <p class="fiche-desc" id="description"></p>
+        <p class="fiche-vendeur" id="vendeur"></p>
+      </div>
+
+      <form id="formulaire" novalidate>
+        <div class="bloc">
+          <div class="qte-ligne">
+            <h2 id="lib-qte" style="margin:0">Quantité</h2>
+            <div class="quantite" role="group" aria-labelledby="lib-qte">
+              <button type="button" id="moins" aria-label="Diminuer la quantité">&minus;</button>
+              <output id="quantite" aria-live="polite">1</output>
+              <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloc">
+          <h2>Vos informations</h2>
+          <label class="champ" id="champ-nom">
+            <span>Nom complet</span>
+            <input type="text" id="nom" name="nom" autocomplete="name" placeholder="Ex. Awa Diop">
+            <div class="message-erreur" aria-live="polite"></div>
+          </label>
+          <label class="champ" id="champ-tel">
+            <span>Numéro de téléphone</span>
+            <input type="tel" id="tel" name="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. +221 77 123 45 67">
+            <div class="message-erreur" aria-live="polite"></div>
+          </label>
+          <label class="champ" id="champ-adresse">
+            <span>Ville / adresse de livraison</span>
+            <input type="text" id="adresse" name="adresse" autocomplete="street-address" placeholder="Ex. Dakar, Médina, rue 11">
+            <div class="message-erreur" aria-live="polite"></div>
+          </label>
+        </div>
+
+        <div class="bloc">
+          <h2>Moyen de paiement</h2>
+          <div class="paiements" id="paiements" role="radiogroup" aria-label="Moyen de paiement"></div>
+          <p class="note-paiement">Vous réglez directement avec le vendeur, qui confirme votre commande sur WhatsApp.</p>
+        </div>
+
+        <div class="barre-achat">
+          <div class="barre-achat-interieur">
+            <div class="barre-total"><small>Total</small><strong id="total"></strong></div>
+            <button type="submit" class="btn btn-primaire" id="commander">Commander maintenant</button>
+          </div>
+        </div>
+      </form>
+
+      <p class="pied-achat">Page créée avec <a href="index.html">PayLink Express</a></p>
+    </section>
+
+    <!-- Reçu après commande -->
+    <section id="vue-recu" hidden>
+      <div class="succes">
+        <div class="succes-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h1>Commande enregistrée</h1>
+        <p>Dernière étape : prévenez le vendeur sur WhatsApp pour qu'il confirme votre commande.</p>
+      </div>
+      <div class="recu" id="recu"></div>
+      <div class="actions-recu">
+        <a class="btn btn-whatsapp" id="lien-whatsapp" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.1L2 22l5.05-1.6A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 0 1 0 16.2c-1.4 0-2.75-.4-3.9-1.1l-.3-.17-3 .95.97-2.92-.2-.3A8.1 8.1 0 0 1 12.04 3.8zm-3.2 4.2c-.2 0-.5.07-.75.35-.25.27-.97.95-.97 2.3 0 1.37 1 2.7 1.13 2.88.14.18 1.95 3.1 4.8 4.22 2.37.93 2.85.75 3.36.7.52-.05 1.67-.68 1.9-1.34.24-.66.24-1.22.17-1.34-.07-.12-.26-.2-.55-.34-.28-.14-1.67-.82-1.93-.92-.26-.1-.45-.14-.64.14-.19.28-.73.92-.9 1.1-.16.2-.33.22-.6.08-.3-.14-1.2-.44-2.28-1.4-.84-.75-1.4-1.67-1.57-1.95-.16-.28-.02-.43.12-.57.13-.13.28-.33.42-.5.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.5-.07-.14-.63-1.55-.88-2.1-.2-.5-.42-.5-.6-.5z"/></svg>
+          Confirmer sur WhatsApp au vendeur
+        </a>
+        <a class="btn btn-contour" id="nouvelle" href="#">Faire une autre commande</a>
+      </div>
+      <p class="pied-achat">Page créée avec <a href="index.html">PayLink Express</a></p>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var D = PayLink.donnees;
+      var id = new URLSearchParams(window.location.search).get("id");
+      var lien = id ? D.lien(id) : null;
+      var qte = 1;
+
+      function $(x) { return document.getElementById(x); }
+      function montrer(vue) {
+        ["vue-choix", "vue-absent", "vue-produit", "vue-recu"].forEach(function (v) { $(v).hidden = (v !== vue); });
+        document.body.style.paddingBottom = (vue === "vue-produit") ? "110px" : "40px";
+        window.scrollTo(0, 0);
+      }
+      function el(tag, classe, texte) {
+        var e = document.createElement(tag);
+        if (classe) { e.className = classe; }
+        if (texte !== undefined) { e.textContent = texte; }
+        return e;
+      }
+
+      /* ---------- Aucun produit choisi : liste de démonstration ---------- */
+      if (!id) {
+        var zone = $("liste-choix");
+        D.liens().filter(function (l) { return l.actif; }).forEach(function (l) {
+          var a = el("a");
+          a.href = "p.html?id=" + encodeURIComponent(l.id);
+          var mini = el("div", "mini");
+          mini.style.background = PayLink.visuel(l);
+          var t = el("div");
+          t.appendChild(el("strong", "", l.titre));
+          t.appendChild(el("small", "", PayLink.prix(l.prix, l.devise)));
+          a.appendChild(mini); a.appendChild(t);
+          zone.appendChild(a);
+        });
+        montrer("vue-choix");
+        return;
+      }
+
+      /* ---------- Produit introuvable ou en pause ---------- */
+      if (!lien || !lien.actif) {
+        if (lien && !lien.actif) {
+          $("absent-titre").textContent = "Vente en pause";
+          $("absent-texte").textContent = "Le vendeur a mis ce produit en pause pour le moment. Revenez plus tard ou contactez-le directement.";
+        }
+        montrer("vue-absent");
+        return;
+      }
+
+      /* ---------- Fiche produit ---------- */
+      document.title = lien.titre + " - Commander";
+      $("photo").style.background = PayLink.visuel(lien);
+      $("photo").setAttribute("aria-label", "Photo : " + lien.titre);
+      $("titre").textContent = lien.titre;
+      $("prix").textContent = PayLink.prix(lien.prix, lien.devise);
+      $("description").textContent = lien.description;
+      $("vendeur").textContent = "Vendu par " + D.vendeur().nom;
+
+      /* Une vue par visite (pas à chaque rechargement) */
+      try {
+        if (!sessionStorage.getItem("paylink_vu_" + lien.id)) {
+          sessionStorage.setItem("paylink_vu_" + lien.id, "1");
+          D.compterVue(lien.id);
+        }
+      } catch (e) { /* sans importance */ }
+
+      /* Moyens de paiement acceptés par le vendeur */
+      var zonePaiements = $("paiements");
+      lien.paiements.forEach(function (m, i) {
+        var label = el("label", "moyen");
+        var radio = document.createElement("input");
+        radio.type = "radio"; radio.name = "paiement"; radio.value = m;
+        if (i === 0) { radio.checked = true; }
+        label.appendChild(radio);
+        label.appendChild(el("span", "", m));
+        zonePaiements.appendChild(label);
+      });
+
+      function majTotal() {
+        $("quantite").textContent = qte;
+        $("total").textContent = PayLink.prix(lien.prix * qte, lien.devise);
+      }
+      $("moins").addEventListener("click", function () { if (qte > 1) { qte--; majTotal(); } });
+      $("plus").addEventListener("click", function () { if (qte < 20) { qte++; majTotal(); } });
+      majTotal();
+
+      /* ---------- Validation ---------- */
+      function erreur(champ, message) {
+        var zone = $(champ);
+        zone.classList.toggle("erreur", !!message);
+        zone.querySelector(".message-erreur").textContent = message || "";
+        return !message;
+      }
+      function valider() {
+        var nom = $("nom").value.trim();
+        var tel = $("tel").value.trim();
+        var adresse = $("adresse").value.trim();
+        var chiffres = tel.replace(/\D/g, "");
+        var ok1 = erreur("champ-nom", nom.length < 2 ? "Entrez votre nom complet." : "");
+        var ok2 = erreur("champ-tel", chiffres.length < 8 ? "Entrez un numéro valide, avec l'indicatif si possible." : "");
+        var ok3 = erreur("champ-adresse", adresse.length < 3 ? "Indiquez votre ville ou votre adresse." : "");
+        if (!(ok1 && ok2 && ok3)) {
+          var premier = document.querySelector(".champ.erreur input");
+          if (premier) { premier.focus(); }
+          return null;
+        }
+        return { nom: nom, telephone: tel, adresse: adresse };
+      }
+
+      /* ---------- Commande ---------- */
+      $("formulaire").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var client = valider();
+        if (!client) { return; }
+        var choix = document.querySelector('input[name="paiement"]:checked');
+        var commande = D.ajouterCommande({
+          lienId: lien.id, quantite: qte, client: client,
+          paiement: choix ? choix.value : lien.paiements[0]
+        });
+        afficherRecu(commande);
+      });
+
+      function messageWhatsApp(c) {
+        return [
+          "Bonjour, je viens de passer commande (" + c.id + ").",
+          "",
+          "Produit : " + c.produit,
+          "Quantité : " + c.quantite,
+          "Total : " + PayLink.prix(c.total, c.devise),
+          "Paiement : " + c.paiement,
+          "",
+          "Nom : " + c.client.nom,
+          "Téléphone : " + c.client.telephone,
+          "Livraison : " + c.client.adresse,
+          "",
+          "Merci de confirmer ma commande."
+        ].join("\n");
+      }
+
+      function afficherRecu(c) {
+        var recu = $("recu");
+        recu.innerHTML = "";
+        var lignes = [
+          ["Commande", c.id],
+          ["Date", new Date(c.date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })],
+          ["Produit", c.produit],
+          ["Quantité", c.quantite + " x " + PayLink.prix(c.prixUnitaire, c.devise)],
+          ["Paiement", c.paiement],
+          ["Client", c.client.nom],
+          ["Téléphone", c.client.telephone],
+          ["Livraison", c.client.adresse],
+          ["Statut", "En attente de confirmation"]
+        ];
+        lignes.forEach(function (l) {
+          var r = el("div", "recu-ligne");
+          r.appendChild(el("span", "", l[0]));
+          r.appendChild(el("span", "", String(l[1])));
+          recu.appendChild(r);
+        });
+        var total = el("div", "recu-total");
+        total.appendChild(el("span", "", "Total à régler"));
+        total.appendChild(el("strong", "", PayLink.prix(c.total, c.devise)));
+        recu.appendChild(total);
+
+        var numero = String(lien.whatsapp || "").replace(/\D/g, "");
+        $("lien-whatsapp").href = "https://wa.me/" + numero + "?text=" + encodeURIComponent(messageWhatsApp(c));
+        $("nouvelle").href = "p.html?id=" + encodeURIComponent(lien.id);
+        montrer("vue-recu");
+      }
+
+      montrer("vue-produit");
+    })();
+  </script>
+</body>
+  </html>
+  
