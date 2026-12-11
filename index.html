@@ -37,7 +37,7 @@
           <p class="hero-sous-titre">Ajoutez une photo, un prix et votre numéro WhatsApp. Vous obtenez une page d'achat prête à partager, et chaque commande vous arrive directement sur votre téléphone.</p>
           <div class="hero-actions">
             <a class="btn btn-primaire" href="login.html" data-bientot>Créer mon premier lien gratuitement</a>
-            <a class="btn btn-contour" href="#comment">Voir comment ça marche</a>
+            <a class="btn btn-contour" href="p.html?id=pagne-wax-premium">Voir un exemple de page client</a>
           </div>
           <p class="hero-note">Gratuit jusqu'à 3 liens actifs. Aucune carte bancaire demandée.</p>
         </div>
@@ -156,7 +156,7 @@
   <footer class="pied">
     <div class="wrap pied-barre">
       <span>PayLink Express, 2026</span>
-      <span>Fait pour les vendeurs en ligne francophones</span>
+      <span><a href="p.html?id=pagne-wax-premium">Exemple de page client</a> &nbsp;|&nbsp; <a href="demo.html">Test des données</a></span>
     </div>
   </footer>
 
@@ -180,8 +180,7 @@
         if (qte < 20) { qte++; maj(); }
       });
       document.getElementById("commander").addEventListener("click", function () {
-        var moyen = document.querySelector('input[name="paiement"]:checked').value;
-        PayLink.toast("Aperçu : vos clients commandent ainsi (" + moyen + ").");
+        window.location.href = "p.html?id=pagne-wax-premium";
       });
 
       document.getElementById("prixUnitaire").textContent = PayLink.prix(PRIX, DEVISE);
@@ -189,5 +188,5 @@
     })();
   </script>
 </body>
-  </html>
-                                                                                                   
+                  </html>
+              
