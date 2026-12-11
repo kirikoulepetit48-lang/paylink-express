@@ -117,6 +117,9 @@
           copie.type = "button";
           copie.addEventListener("click", function () { PayLink.copierLien(l.id); });
           actions.appendChild(copie);
+          var voir = el("a", "btn btn-contour btn-petit", "Voir la page client");
+          voir.href = PayLink.lienPartage(l.id);
+          actions.appendChild(voir);
           carte.appendChild(actions);
           zoneLiens.appendChild(carte);
         });
@@ -162,5 +165,5 @@
     })();
   </script>
 </body>
-      </html>
+  </html>
   
