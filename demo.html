@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>Test des données - PayLink Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--ciel); }
+    .page { padding: 24px 0 80px; }
+    .avertissement { background: var(--corail-pale); color: var(--nuit); border-radius: 14px; padding: 12px 16px; font-size: .92rem; }
+    .stats { margin-top: 20px; display: grid; gap: 12px; }
+    .stat { background: var(--blanc); border-radius: 18px; padding: 16px 18px; border: 1px solid var(--ligne); }
+    .stat-nom { font-size: .9rem; color: var(--gris); font-weight: 600; }
+    .stat-valeur { margin-top: 4px; font: 800 1.7rem/1.1 var(--police-titre); color: var(--nuit); }
+    .stat-detail { margin-top: 6px; font-size: .82rem; color: var(--gris); }
+    h2.titre { margin: 32px 0 12px; font-size: 1.3rem; }
+    .liste { display: grid; gap: 10px; }
+    .carte { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 18px; padding: 14px; }
+    .ligne-lien { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; }
+    .miniature { width: 56px; height: 56px; border-radius: 12px; }
+    .carte-titre { font-weight: 700; color: var(--nuit); }
+    .carte-meta { font-size: .85rem; color: var(--gris); margin-top: 2px; }
+    .carte-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+    .b-actif, .b-paye { background: #dff5ea; color: #0f6b46; }
+    .b-pause, .b-attente { background: #fff1d6; color: #8a5a00; }
+    .b-livre { background: #e0e8ff; color: #1f3a9c; }
+    .reinit { margin-top: 32px; }
+  </style>
+</head>
+<body>
+
+  <header class="entete">
+    <div class="wrap entete-barre">
+      <a class="logo" href="index.html">
+        <span class="logo-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span>PayLink</span>
+      </a>
+      <a class="btn btn-contour btn-petit" href="index.html">Accueil</a>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <p class="avertissement">Page de test temporaire. Elle sert à vérifier les données de démonstration et sera supprimée quand le tableau de bord existera.</p>
+
+    <div class="stats" id="stats"></div>
+
+    <h2 class="titre">Liens de vente</h2>
+    <div class="liste" id="liens"></div>
+
+    <h2 class="titre">Commandes reçues</h2>
+    <div class="liste" id="commandes"></div>
+
+    <button type="button" class="btn btn-contour reinit" id="reinit">Réinitialiser la démo</button>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var D = PayLink.donnees;
+
+      function el(tag, classe, texte) {
+        var e = document.createElement(tag);
+        if (classe) { e.className = classe; }
+        if (texte !== undefined) { e.textContent = texte; }
+        return e;
+      }
+
+      function classeStatut(s) {
+        return s === "Payé" ? "b-paye" : s === "Livré" ? "b-livre" : "b-attente";
+      }
+
+      function carteStat(nom, valeur, detail) {
+        var c = el("div", "stat");
+        c.appendChild(el("div", "stat-nom", nom));
+        c.appendChild(el("div", "stat-valeur", valeur));
+        if (detail) { c.appendChild(el("div", "stat-detail", detail)); }
+        return c;
+      }
+
+      function dessiner() {
+        var s = D.stats();
+        var zoneStats = document.getElementById("stats");
+        zoneStats.innerHTML = "";
+        var details = Object.keys(s.ventesParDevise).map(function (d) {
+          return PayLink.prix(s.ventesParDevise[d], d);
+        }).join("  /  ");
+        zoneStats.appendChild(carteStat("Total des ventes", "≈ " + PayLink.prix(s.totalEstimeUSD, "USD"), details + " (commandes payées ou livrées)"));
+        zoneStats.appendChild(carteStat("Commandes", String(s.commandes)));
+        zoneStats.appendChild(carteStat("Liens actifs", String(s.liensActifs)));
+
+        var zoneLiens = document.getElementById("liens");
+        zoneLiens.innerHTML = "";
+        D.liens().forEach(function (l) {
+          var st = D.statsLien(l.id);
+          var carte = el("div", "carte");
+          var ligne = el("div", "ligne-lien");
+          var mini = el("div", "miniature");
+          mini.style.background = PayLink.visuel(l);
+          ligne.appendChild(mini);
+          var texte = el("div");
+          texte.appendChild(el("div", "carte-titre", l.titre));
+          texte.appendChild(el("div", "carte-meta", PayLink.prix(l.prix, l.devise) + " - " + st.vues + " vues, " + st.ventes + " ventes"));
+          ligne.appendChild(texte);
+          carte.appendChild(ligne);
+
+          var actions = el("div", "carte-actions");
+          actions.appendChild(el("span", "badge " + (l.actif ? "b-actif" : "b-pause"), l.actif ? "Actif" : "En pause"));
+          var copie = el("button", "btn btn-primaire btn-petit", "Copier le lien");
+          copie.type = "button";
+          copie.addEventListener("click", function () { PayLink.copierLien(l.id); });
+          actions.appendChild(copie);
+          carte.appendChild(actions);
+          zoneLiens.appendChild(carte);
+        });
+
+        var zoneCmd = document.getElementById("commandes");
+        zoneCmd.innerHTML = "";
+        D.commandes().forEach(function (c) {
+          var carte = el("div", "carte");
+          carte.appendChild(el("div", "carte-titre", c.client.nom + " - " + c.quantite + " x " + c.produit));
+          carte.appendChild(el("div", "carte-meta", c.client.adresse + " - " + c.client.telephone));
+          carte.appendChild(el("div", "carte-meta", c.paiement + " - " + PayLink.prix(c.total, c.devise) + " - " + PayLink.dateCourte(c.date) + " (" + c.id + ")"));
+          var actions = el("div", "carte-actions");
+          actions.appendChild(el("span", "badge " + classeStatut(c.statut), c.statut));
+          var suivant = el("button", "btn btn-contour btn-petit", "Changer le statut");
+          suivant.type = "button";
+          suivant.addEventListener("click", function () {
+            var i = PayLink.STATUTS.indexOf(c.statut);
+            D.changerStatut(c.id, PayLink.STATUTS[(i + 1) % PayLink.STATUTS.length]);
+            dessiner();
+          });
+          actions.appendChild(suivant);
+          carte.appendChild(actions);
+          zoneCmd.appendChild(carte);
+        });
+      }
+
+      /* Réinitialisation en deux appuis (pas de boîte de dialogue du navigateur) */
+      var bouton = document.getElementById("reinit"), minuterie = null;
+      bouton.addEventListener("click", function () {
+        if (!minuterie) {
+          bouton.textContent = "Appuyez encore pour confirmer";
+          minuterie = setTimeout(function () { bouton.textContent = "Réinitialiser la démo"; minuterie = null; }, 3000);
+          return;
+        }
+        clearTimeout(minuterie); minuterie = null;
+        bouton.textContent = "Réinitialiser la démo";
+        D.reinitialiser();
+        dessiner();
+        PayLink.toast("Démo réinitialisée.");
+      });
+
+      dessiner();
+    })();
+  </script>
+</body>
+      </html>
+  
