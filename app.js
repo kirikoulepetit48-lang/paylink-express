@@ -11,14 +11,21 @@
   zone.setAttribute("aria-live", "polite");
   document.body.appendChild(zone);
 
+  var courant = null, minuteur = null, retrait = null;
+
   function toast(message) {
-    var el = document.createElement("div");
-    el.className = "toast";
-    el.textContent = message;
-    zone.appendChild(el);
-    setTimeout(function () {
-      el.classList.add("sortie");
-      setTimeout(function () { el.remove(); }, 300);
+    if (!courant) {
+      courant = document.createElement("div");
+      courant.className = "toast";
+      zone.appendChild(courant);
+    }
+    courant.classList.remove("sortie");
+    courant.textContent = message;
+    clearTimeout(minuteur);
+    clearTimeout(retrait);
+    minuteur = setTimeout(function () {
+      courant.classList.add("sortie");
+      retrait = setTimeout(function () { courant.remove(); courant = null; }, 300);
     }, 2400);
   }
 
@@ -110,7 +117,7 @@
         image: null, teinte: ["#8e1b3a", "#e8566f"], vues: 390, actif: true, cree: ilYa(25) },
       { id: "sac-cuir-elegance", titre: "Sac à main en cuir Élégance",
         description: "Cuir véritable, fermeture zippée, deux compartiments. Existe en marron et noir.",
-        price: undefined, prix: 45, devise: "USD", whatsapp: wa,
+        prix: 45, devise: "USD", whatsapp: wa,
         paiements: ["M-Pesa", "Airtel Money", "Carte bancaire", "Paiement à la livraison"],
         image: null, teinte: ["#6b3f1d", "#c98b4e"], vues: 521, actif: true, cree: ilYa(18) },
       { id: "beurre-karite-bio", titre: "Beurre de karité bio, 250 g",
@@ -124,7 +131,6 @@
         paiements: ["M-Pesa", "Airtel Money", "Orange Money"],
         image: null, teinte: ["#178a5c", "#6fd3a5"], vues: 143, actif: false, cree: ilYa(6) }
     ];
-    liens.forEach(function (l) { delete l.price; });
 
     /* [indice du lien, nom, téléphone, adresse, quantité, paiement, statut, jours, heures] */
     var brut = [
