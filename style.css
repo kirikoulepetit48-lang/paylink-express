@@ -43,7 +43,7 @@ a { color: inherit; }
   min-height: 48px; padding: 0 22px;
   border: 2px solid transparent; border-radius: 999px;
   font: 700 1rem/1 var(--police-texte);
-  text-decoration: none; cursor: pointer;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: background-color .15s, border-color .15s, transform .1s;
 }
 .btn:active { transform: scale(.98); }
@@ -54,7 +54,9 @@ a { color: inherit; }
 .btn-clair { background: var(--blanc); color: var(--nuit); }
 .btn-clair:hover { background: var(--corail-pale); }
 .btn-plein { width: 100%; }
-.btn-petit { min-height: 40px; padding: 0 16px; font-size: .9rem; }
+.btn-petit { min-height: 40px; padding: 0 14px; font-size: .88rem; }
+.btn-texte { background: transparent; color: var(--nuit); padding: 0 10px; }
+.btn-texte:hover { background: var(--ciel); }
 
 /* ---------- En-tête ---------- */
 .entete {
@@ -68,8 +70,9 @@ a { color: inherit; }
 .logo-icone { width: 34px; height: 34px; border-radius: 10px; background: var(--nuit); display: grid; place-items: center; }
 .logo-icone svg { width: 18px; height: 18px; stroke: var(--blanc); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .logo-texte-long { display: none; }
-.entete-actions { display: flex; align-items: center; gap: 8px; }
+.entete-actions { display: flex; align-items: center; gap: 4px; }
 .cache-mobile { display: none; }
+.mobile-seulement { display: inline; }
 
 /* ---------- Hero ---------- */
 .hero { padding: 36px 0 56px; background: linear-gradient(180deg, var(--ciel), var(--blanc)); }
@@ -165,6 +168,7 @@ a { color: inherit; }
 /* Notifications (toast) */
 .toasts { position: fixed; left: 0; right: 0; bottom: 18px; z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; pointer-events: none; }
 .toast { background: var(--nuit); color: var(--blanc); padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: .95rem; box-shadow: 0 10px 30px -10px rgba(18, 32, 74, .6); animation: toast-entree .2s ease-out; }
+.toast { max-width: 420px; text-align: center; }
 .toast.sortie { opacity: 0; transition: opacity .25s; }
 @keyframes toast-entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -172,6 +176,8 @@ a { color: inherit; }
 @media (min-width: 560px) {
   .logo-texte-long { display: inline; }
   .cache-mobile { display: inline; }
+  .mobile-seulement { display: none; }
+  .entete-actions { gap: 8px; }
   .hero-actions { flex-direction: row; flex-wrap: wrap; }
 }
 
