@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -59,7 +59,7 @@
                 <span id="libQuantite">Quantité</span>
                 <div class="quantite" role="group" aria-labelledby="libQuantite">
                   <button type="button" id="moins" aria-label="Diminuer la quantité">&minus;</button>
-                  <output id="quantite" aria-live="polite">1</output>
+                  <span class="valeur" id="quantite" aria-live="polite">1</span>
                   <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
                 </div>
               </div>
@@ -73,7 +73,7 @@
               </div>
 
               <div class="total"><span>Total</span><strong id="total">28,00 $</strong></div>
-              <button type="button" class="btn btn-primaire btn-plein" id="commander">Commander maintenant</button>
+              <a class="btn btn-primaire btn-plein" id="commander" href="p.html?id=pagne-wax-premium">Commander maintenant</a>
             </div>
           </div>
         </div>
@@ -160,7 +160,7 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
   <script>
     /* Aperçu interactif : quantité, total et bouton */
     (function () {
@@ -179,14 +179,10 @@
       document.getElementById("plus").addEventListener("click", function () {
         if (qte < 20) { qte++; maj(); }
       });
-      document.getElementById("commander").addEventListener("click", function () {
-        window.location.href = "p.html?id=pagne-wax-premium";
-      });
 
       document.getElementById("prixUnitaire").textContent = PayLink.prix(PRIX, DEVISE);
       maj();
     })();
   </script>
 </body>
-                  </html>
-              
+</html>
