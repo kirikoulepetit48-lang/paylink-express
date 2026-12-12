@@ -110,7 +110,7 @@ a { color: inherit; }
 .quantite { display: inline-flex; align-items: center; border: 1.5px solid var(--ligne); border-radius: 12px; overflow: hidden; }
 .quantite button { width: 40px; height: 40px; border: 0; background: var(--blanc); font-size: 1.25rem; font-weight: 700; color: var(--nuit); cursor: pointer; }
 .quantite button:hover { background: var(--ciel); }
-.quantite output { min-width: 36px; text-align: center; font-weight: 800; }
+.quantite .valeur, .quantite output { min-width: 36px; text-align: center; font-weight: 800; }
 
 .paiement-titre { margin-top: 14px; font-size: .86rem; font-weight: 700; }
 .paiement-liste { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -194,5 +194,4 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .toast, .btn { animation: none; transition: none; }
-                 }
-                    
+}
