@@ -1,0 +1,128 @@
+/* PayLink Express - vendeur.css (pages vendeur) */
+body { background: var(--ciel); }
+[hidden] { display: none !important; }
+
+.app-entete { background: var(--blanc); border-bottom: 1px solid var(--ligne); position: sticky; top: 0; z-index: 20; }
+.app-barre { max-width: 720px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; }
+.app-barre .logo { font-size: 1rem; }
+.app-droite { display: flex; align-items: center; gap: 8px; }
+.app-nom { font-size: .85rem; font-weight: 700; color: var(--nuit); max-width: min(120px, 20vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page { max-width: 720px; margin: 0 auto; padding: 20px 20px 60px; }
+.page h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; }
+.page-sous { margin-top: 6px; color: var(--gris); }
+
+/* Cartes et formulaires */
+.carte { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 20px; padding: 18px; }
+.carte + .carte { margin-top: 16px; }
+.carte h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+.champ { display: block; margin-top: 14px; }
+.champ:first-child { margin-top: 0; }
+.champ > span.lib { display: block; font-size: .9rem; font-weight: 700; margin-bottom: 6px; color: var(--nuit); }
+.champ > span.aide { display: block; font-size: .82rem; color: var(--gris); margin-top: 4px; }
+.champ input[type="text"], .champ input[type="email"], .champ input[type="password"], .champ input[type="tel"], .champ input[type="number"], .champ select, .champ textarea {
+  width: 100%; min-height: 52px; padding: 0 14px; border: 1.5px solid var(--ligne); border-radius: 14px;
+  font: 500 1rem/1.3 var(--police-texte); color: var(--texte); background: var(--blanc); -webkit-appearance: none; appearance: none;
+}
+.champ textarea { padding: 12px 14px; min-height: 96px; resize: vertical; }
+.champ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2359627f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; padding-right: 40px; }
+.champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: var(--nuit); box-shadow: 0 0 0 3px rgba(18, 32, 74, .15); }
+.champ.erreur input, .champ.erreur select, .champ.erreur textarea { border-color: var(--corail); }
+.message-erreur { margin-top: 6px; font-size: .84rem; font-weight: 600; color: var(--corail-fonce); }
+.ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ligne-whatsapp { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+.mdp-zone { position: relative; }
+.mdp-zone input { padding-right: 90px !important; }
+.mdp-voir { position: absolute; right: 6px; top: 6px; height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--nuit); font: 700 .85rem/1 var(--police-texte); cursor: pointer; border-radius: 10px; }
+
+.note { font-size: .84rem; color: var(--gris); background: #eef1fa; border-radius: 12px; padding: 10px 12px; margin-top: 16px; }
+.alerte { background: var(--corail-pale); color: var(--nuit); border-radius: 14px; padding: 12px 14px; font-size: .92rem; margin-bottom: 16px; }
+
+/* Segments (onglets) */
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #e7ebf6; border-radius: 14px; padding: 4px; gap: 4px; }
+.segments button { border: 0; background: transparent; min-height: 44px; border-radius: 10px; font: 700 .95rem/1 var(--police-texte); color: var(--gris); cursor: pointer; }
+.segments button[aria-selected="true"] { background: var(--blanc); color: var(--nuit); box-shadow: 0 2px 8px -2px rgba(18, 32, 74, .25); }
+
+/* Choix multiples (moyens de paiement) */
+.groupe-titre { margin: 16px 0 8px; font-size: .84rem; font-weight: 700; color: var(--gris); }
+.groupe-titre:first-of-type { margin-top: 0; }
+.cases { display: grid; gap: 8px; }
+.case { position: relative; display: block; }
+.case input { position: absolute; opacity: 0; pointer-events: none; }
+.case span { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; border: 1.5px solid var(--ligne); border-radius: 14px; font-weight: 600; cursor: pointer; background: var(--blanc); }
+.case span::before { content: ""; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--ligne); flex: none; background: var(--blanc) center / 14px no-repeat; }
+.case input:checked + span { border-color: var(--nuit); background: #f1f4fc; }
+.case input:checked + span::before { border-color: var(--nuit); background-color: var(--nuit); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.case input:focus-visible + span { outline: 3px solid var(--corail); outline-offset: 2px; }
+
+/* Photo du produit */
+.photo-zone { display: grid; gap: 12px; }
+.photo-apercu { width: 100%; aspect-ratio: 16 / 11; border-radius: 16px; background: #e7ebf6 center / cover no-repeat; border: 1.5px dashed #b9c3df; display: grid; place-items: center; color: var(--gris); font-weight: 600; overflow: hidden; }
+.photo-apercu.rempli { border-style: solid; border-color: var(--ligne); }
+.photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.photo-actions input[type="file"] { display: none; }
+
+/* Tableau de bord */
+.stats { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 16px; padding: 12px 12px 14px; min-width: 0; }
+.stat-nom { font-size: .76rem; font-weight: 700; color: var(--gris); }
+.stat-valeur { margin-top: 6px; font: 800 1.25rem/1.1 var(--police-titre); color: var(--nuit); overflow-wrap: anywhere; }
+.stat-detail { margin-top: 4px; font-size: .7rem; color: var(--gris); }
+.cta-creer { margin-top: 16px; }
+.bandeau-plan { margin-top: 14px; font-size: .85rem; color: var(--gris); }
+.bandeau-plan strong { color: var(--nuit); }
+
+.liste { margin-top: 16px; display: grid; gap: 12px; }
+.lien-carte { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 20px; padding: 14px; }
+.lien-haut { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
+.miniature { width: 72px; height: 72px; border-radius: 14px; background-color: #e7ebf6; }
+.lien-titre { font-weight: 800; color: var(--nuit); line-height: 1.25; }
+.lien-prix { margin-top: 2px; font-weight: 800; color: var(--corail); }
+.lien-meta { margin-top: 2px; font-size: .82rem; color: var(--gris); }
+.lien-actions { margin-top: 12px; display: grid; gap: 8px; }
+.lien-actions .rangee { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+.b-actif, .b-paye { background: #dff5ea; color: #0f6b46; }
+.b-pause, .b-attente { background: #fff1d6; color: #8a5a00; }
+.b-livre { background: #e0e8ff; color: #1f3a9c; }
+.btn-danger { color: var(--corail-fonce); border-color: #f3c6cf; background: transparent; }
+.btn-danger.confirme { background: var(--corail); color: var(--blanc); border-color: var(--corail); }
+
+.vide { text-align: center; padding: 36px 20px; background: var(--blanc); border: 1px dashed #b9c3df; border-radius: 20px; }
+.vide h2 { font-size: 1.15rem; }
+.vide p { margin: 8px 0 16px; color: var(--gris); }
+
+/* Commandes */
+.filtres { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.filtres button { border: 1.5px solid var(--ligne); background: var(--blanc); border-radius: 999px; min-height: 38px; padding: 0 14px; font: 700 .85rem/1 var(--police-texte); color: var(--gris); cursor: pointer; }
+.filtres button[aria-pressed="true"] { background: var(--nuit); border-color: var(--nuit); color: var(--blanc); }
+.cmd-carte { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 20px; padding: 16px; }
+.cmd-haut { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.cmd-id { font-weight: 800; color: var(--nuit); }
+.cmd-date { font-size: .82rem; color: var(--gris); }
+.cmd-client { margin-top: 8px; font-weight: 700; }
+.cmd-ligne { margin-top: 4px; font-size: .9rem; color: var(--gris); overflow-wrap: anywhere; }
+.cmd-produit { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ligne); display: flex; justify-content: space-between; gap: 12px; font-size: .94rem; }
+.cmd-produit strong { white-space: nowrap; color: var(--nuit); }
+.cmd-actions { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.cmd-actions select { min-height: 44px; border: 1.5px solid var(--ligne); border-radius: 12px; padding: 0 12px; font: 700 .92rem/1 var(--police-texte); background: var(--blanc); color: var(--nuit); }
+
+/* Connexion */
+.auth-page { max-width: 440px; margin: 0 auto; padding: 24px 20px 60px; }
+.auth-titre { margin: 22px 0 6px; font-size: 1.7rem; font-weight: 800; }
+.auth-sous { color: var(--gris); margin-bottom: 18px; }
+.auth-formulaire { margin-top: 18px; }
+.auth-formulaire .btn { margin-top: 18px; }
+.sep { margin: 18px 0 0; text-align: center; font-size: .85rem; color: var(--gris); }
+
+/* Succès (lien créé) */
+.succes-lien { text-align: center; }
+.succes-icone { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--vert); display: grid; place-items: center; }
+.succes-icone svg { width: 32px; height: 32px; stroke: var(--blanc); fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.url-boite { margin: 16px 0; padding: 12px 14px; background: #eef1fa; border-radius: 12px; font-size: .9rem; font-weight: 600; color: var(--nuit); overflow-wrap: anywhere; text-align: left; }
+.actions-colonne { display: grid; gap: 10px; }
+
+@media (min-width: 560px) {
+  .stat-valeur { font-size: 1.5rem; }
+  .lien-actions { grid-template-columns: auto 1fr; align-items: center; }
+  .lien-actions .rangee { grid-template-columns: repeat(3, auto); justify-content: end; }
+}
