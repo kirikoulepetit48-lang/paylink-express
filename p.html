@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <style>
     body { background: var(--ciel); padding-bottom: 110px; }
     .toasts { bottom: 100px; }
@@ -17,7 +17,7 @@
     .mini-entete .logo { font-size: 1rem; }
     .mini-note { font-size: .82rem; color: var(--gris); }
 
-    .photo { aspect-ratio: 4 / 3; width: 100%; border-radius: 0 0 28px 28px; }
+    .photo { aspect-ratio: 16 / 11; width: 100%; border-radius: 0 0 28px 28px; }
     .fiche { padding: 22px 20px 4px; }
     .fiche h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; }
     .fiche-prix { margin-top: 8px; font: 800 1.9rem/1 var(--police-titre); color: var(--corail); }
@@ -50,7 +50,7 @@
 
     .barre-achat { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--blanc); border-top: 1px solid var(--ligne); padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
     .barre-achat-interieur { max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
-    .barre-total { display: grid; line-height: 1.15; }
+    .barre-total { display: grid; line-height: 1.15; flex: none; white-space: nowrap; }
     .barre-total small { font-size: .78rem; color: var(--gris); font-weight: 600; }
     .barre-total strong { font: 800 1.25rem/1.1 var(--police-titre); color: var(--nuit); }
     .barre-achat .btn { flex: 1; min-height: 54px; }
@@ -71,9 +71,9 @@
     .recu-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; font-weight: 700; }
     .recu-total strong { font: 800 1.6rem/1 var(--police-titre); color: var(--nuit); }
     .actions-recu { margin: 20px 20px 0; display: grid; gap: 12px; }
-    .btn-whatsapp { background: var(--vert); color: var(--blanc); }
+    .btn-whatsapp { background: var(--vert); color: var(--blanc); white-space: normal; text-align: center; line-height: 1.2; padding: 12px 18px; min-height: 54px; }
     .btn-whatsapp:hover { background: #0f7a4f; }
-    .btn-whatsapp svg { width: 20px; height: 20px; margin-right: 10px; fill: currentColor; }
+    .btn-whatsapp svg { width: 22px; height: 22px; margin-right: 10px; fill: currentColor; flex: none; }
 
     /* Choix / absent */
     .vide { padding: 36px 20px 0; }
@@ -194,7 +194,7 @@
     </section>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
   <script>
     (function () {
       var D = PayLink.donnees;
@@ -368,5 +368,4 @@
     })();
   </script>
 </body>
-  </html>
-  
+</html>
