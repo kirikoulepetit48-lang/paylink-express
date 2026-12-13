@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ece0"/><stop offset="1" stop-color="#e8d7c0"/></linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc7a8"/><stop offset="1" stop-color="#c9b08c"/></linearGradient>
+    <pattern id="wax" patternUnits="userSpaceOnUse" width="120" height="120" patternTransform="rotate(8)">
+      <rect width="120" height="120" fill="#1b6c8a"/>
+      <circle cx="30" cy="30" r="34" fill="#f2b632"/><circle cx="30" cy="30" r="25" fill="#1b6c8a"/>
+      <circle cx="30" cy="30" r="15" fill="#e8553d"/><circle cx="30" cy="30" r="6" fill="#fff6dd"/>
+      <circle cx="90" cy="90" r="34" fill="#f2b632"/><circle cx="90" cy="90" r="25" fill="#1b6c8a"/>
+      <circle cx="90" cy="90" r="15" fill="#e8553d"/><circle cx="90" cy="90" r="6" fill="#fff6dd"/>
+      <path d="M90 6 L106 30 L90 54 L74 30 Z" fill="#12385a"/><path d="M30 66 L46 90 L30 114 L14 90 Z" fill="#12385a"/>
+      <circle cx="90" cy="30" r="4" fill="#fff6dd"/><circle cx="30" cy="90" r="4" fill="#fff6dd"/>
+      <circle cx="60" cy="60" r="3" fill="#f2b632"/><circle cx="0" cy="60" r="3" fill="#f2b632"/><circle cx="120" cy="60" r="3" fill="#f2b632"/>
+    </pattern>
+    <linearGradient id="cyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".22" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="drap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+    <filter id="flou" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="flou2"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#mur)"/>
+  <rect y="400" width="800" height="200" fill="url(#sol)"/>
+  <ellipse cx="410" cy="478" rx="330" ry="34" fill="#4a3720" opacity=".35" filter="url(#flou)"/>
+  <!-- rouleau -->
+  <rect x="200" y="238" width="360" height="200" fill="url(#wax)"/>
+  <rect x="200" y="238" width="360" height="200" fill="url(#cyl)"/>
+  <ellipse cx="200" cy="338" rx="46" ry="100" fill="#f4ead6"/>
+  <ellipse cx="200" cy="338" rx="38" ry="84" fill="none" stroke="#c9b894" stroke-width="5"/>
+  <ellipse cx="200" cy="338" rx="28" ry="62" fill="none" stroke="#1b6c8a" stroke-width="7"/>
+  <ellipse cx="200" cy="338" rx="18" ry="40" fill="none" stroke="#c9b894" stroke-width="5"/>
+  <ellipse cx="200" cy="338" rx="9" ry="18" fill="#1b6c8a"/>
+  <ellipse cx="200" cy="338" rx="46" ry="100" fill="#000" opacity=".08"/>
+  <!-- tissu déroulé -->
+  <path d="M552 244 C660 226 742 300 724 392 C712 452 650 486 580 488 L396 476 C470 462 530 432 552 396 Z" fill="url(#wax)"/>
+  <path d="M552 244 C660 226 742 300 724 392 C712 452 650 486 580 488 L396 476 C470 462 530 432 552 396 Z" fill="url(#drap)"/>
+  <g filter="url(#flou2)" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="7" stroke-linecap="round">
+    <path d="M590 280 C660 300 690 350 672 420"/><path d="M560 320 C610 340 630 392 610 454"/><path d="M640 262 C700 292 712 340 706 372"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round">
+    <path d="M582 268 C650 284 684 330 676 372"/><path d="M552 308 C596 326 616 366 604 410"/>
+  </g>
+  <path d="M396 476 C470 462 530 432 552 396 L552 244" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/>
+</svg>

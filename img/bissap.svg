@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcefe9"/><stop offset="1" stop-color="#f0d8cd"/></linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c2b2"/><stop offset="1" stop-color="#d2ab98"/></linearGradient>
+    <linearGradient id="jus" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c0a22"/><stop offset=".35" stop-color="#a3142f"/><stop offset=".7" stop-color="#7a0e26"/><stop offset="1" stop-color="#4a0719"/></linearGradient>
+    <linearGradient id="capsule" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a7a2a"/><stop offset=".4" stop-color="#e8c766"/><stop offset="1" stop-color="#8a6a1e"/></linearGradient>
+    <filter id="flou" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+    <g id="bouteille">
+      <rect x="-14" y="0" width="28" height="22" rx="4" fill="url(#capsule)"/>
+      <path d="M-13 20 L13 20 L15 70 C15 90 46 100 46 140 L46 300 Q46 316 30 316 L-30 316 Q-46 316 -46 300 L-46 140 C-46 100 -15 90 -15 70 Z" fill="url(#jus)"/>
+      <rect x="-46" y="160" width="92" height="104" fill="#fbf4ec"/>
+      <rect x="-46" y="160" width="92" height="8" fill="#a3142f"/>
+      <rect x="-46" y="256" width="92" height="8" fill="#a3142f"/>
+      <g transform="translate(0 204)">
+        <circle r="17" fill="#c61d3d"/>
+        <g fill="#e8553d" opacity=".95"><ellipse cx="0" cy="-11" rx="6" ry="10"/><ellipse cx="10" cy="-4" rx="6" ry="10" transform="rotate(72 10 -4)"/><ellipse cx="6" cy="9" rx="6" ry="10" transform="rotate(144 6 9)"/><ellipse cx="-6" cy="9" rx="6" ry="10" transform="rotate(216 -6 9)"/><ellipse cx="-10" cy="-4" rx="6" ry="10" transform="rotate(288 -10 -4)"/></g>
+        <circle r="4" fill="#f2b632"/>
+      </g>
+      <text x="0" y="248" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#5c0a22" letter-spacing="1.5">BISSAP</text>
+      <path d="M-34 112 C-34 130 -34 150 -34 290" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M-8 28 L-8 66" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="800" height="600" fill="url(#mur)"/>
+  <rect y="388" width="800" height="212" fill="url(#sol)"/>
+  <ellipse cx="400" cy="394" rx="300" ry="18" fill="#6a3a2a" opacity=".3" filter="url(#flou)"/>
+  <ellipse cx="400" cy="500" rx="330" ry="26" fill="#6a3a2a" opacity=".4" filter="url(#flou)"/>
+  <!-- rangée arrière -->
+  <g opacity=".96">
+    <use href="#bouteille" transform="translate(250 100) scale(.82)"/>
+    <use href="#bouteille" transform="translate(400 100) scale(.82)"/>
+    <use href="#bouteille" transform="translate(550 100) scale(.82)"/>
+  </g>
+  <!-- rangée avant -->
+  <use href="#bouteille" transform="translate(220 190)"/>
+  <use href="#bouteille" transform="translate(400 190)"/>
+  <use href="#bouteille" transform="translate(580 190)"/>
+</svg>

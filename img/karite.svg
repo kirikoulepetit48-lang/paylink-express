@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#faf1db"/><stop offset="1" stop-color="#f0dfb4"/></linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a62"/><stop offset="1" stop-color="#a97a46"/></linearGradient>
+    <linearGradient id="beurre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9bb62"/><stop offset=".35" stop-color="#f5e6a4"/><stop offset=".7" stop-color="#e6cd7c"/><stop offset="1" stop-color="#c9a748"/></linearGradient>
+    <linearGradient id="verre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+    <linearGradient id="couvercle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a4420"/><stop offset=".4" stop-color="#a87238"/><stop offset="1" stop-color="#5a3818"/></linearGradient>
+    <linearGradient id="bloc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf0bd"/><stop offset="1" stop-color="#dcc276"/></linearGradient>
+    <filter id="flou" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#mur)"/>
+  <rect y="410" width="800" height="190" fill="url(#sol)"/>
+  <path d="M0 440 L800 440" stroke="#8e6232" stroke-opacity=".35" stroke-width="2"/><path d="M0 500 L800 500" stroke="#8e6232" stroke-opacity=".3" stroke-width="2"/><path d="M0 560 L800 560" stroke="#8e6232" stroke-opacity=".25" stroke-width="2"/>
+  <ellipse cx="410" cy="484" rx="270" ry="28" fill="#3d2410" opacity=".4" filter="url(#flou)"/>
+  <!-- feuilles -->
+  <g fill="#4d8a3c"><ellipse cx="610" cy="440" rx="22" ry="62" transform="rotate(62 610 440)"/><ellipse cx="640" cy="410" rx="20" ry="58" transform="rotate(28 640 410)"/></g>
+  <g fill="#6fae56" opacity=".9"><ellipse cx="600" cy="428" rx="14" ry="44" transform="rotate(70 600 428)"/></g>
+  <!-- cuillère -->
+  <g transform="translate(560 470) rotate(-14)"><rect x="-90" y="-6" width="170" height="12" rx="6" fill="#a8743a"/><ellipse cx="-96" cy="0" rx="34" ry="20" fill="#b9824a"/><ellipse cx="-100" cy="-3" rx="24" ry="12" fill="#f5e6a4"/></g>
+  <!-- morceau brut -->
+  <path d="M130 460 L150 400 L215 382 L268 410 L276 462 L220 482 Z" fill="url(#bloc)"/>
+  <path d="M150 400 L215 382 L268 410 L220 430 Z" fill="#fff" opacity=".35"/>
+  <path d="M220 430 L276 462 L220 482 Z" fill="#000" opacity=".1"/>
+  <!-- pot -->
+  <path d="M296 322 L296 450 Q296 484 330 484 L490 484 Q524 484 524 450 L524 322 Z" fill="url(#beurre)"/>
+  <path d="M296 322 L296 450 Q296 484 330 484 L490 484 Q524 484 524 450 L524 322 Z" fill="url(#verre)"/>
+  <rect x="296" y="360" width="228" height="96" fill="#fffaf0"/>
+  <rect x="296" y="360" width="228" height="6" fill="#4d8a3c"/><rect x="296" y="450" width="228" height="6" fill="#4d8a3c"/>
+  <g transform="translate(350 408)"><path d="M0 22 C-4 -4 18 -22 34 -22 C34 2 20 22 0 22 Z" fill="#4d8a3c"/><path d="M2 20 C10 8 20 -4 30 -18" stroke="#e8f3d8" stroke-width="2" fill="none"/></g>
+  <text x="440" y="404" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="25" fill="#5a3818">KARITÉ</text>
+  <text x="440" y="428" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#4d8a3c" letter-spacing="2">BIO · 250 g</text>
+  <ellipse cx="410" cy="322" rx="114" ry="14" fill="#c9a748"/>
+  <!-- couvercle -->
+  <path d="M292 286 L292 316 Q292 330 308 332 L512 332 Q528 330 528 316 L528 286 Z" fill="url(#couvercle)"/>
+  <ellipse cx="410" cy="286" rx="118" ry="18" fill="#b9824a"/>
+  <ellipse cx="410" cy="284" rx="104" ry="13" fill="#c99358"/>
+  <path d="M306 300 L306 322" stroke="#fff" stroke-opacity=".25" stroke-width="5" stroke-linecap="round"/>
+</svg>

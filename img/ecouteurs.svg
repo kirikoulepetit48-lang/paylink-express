@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="fond" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#2b4388"/><stop offset=".6" stop-color="#14224f"/><stop offset="1" stop-color="#0a1230"/></radialGradient>
+    <linearGradient id="boitier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef1f7"/><stop offset="1" stop-color="#c9d0df"/></linearGradient>
+    <linearGradient id="bouchon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe4ee"/></linearGradient>
+    <linearGradient id="bud" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdd4e3"/></linearGradient>
+    <filter id="flou" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>
+    <g id="oreillette">
+      <rect x="-11" y="10" width="22" height="92" rx="11" fill="url(#bud)"/>
+      <ellipse cx="0" cy="0" rx="44" ry="50" fill="url(#bud)"/>
+      <ellipse cx="-4" cy="6" rx="26" ry="30" fill="#e7ebf4"/>
+      <circle cx="0" cy="-30" r="5" fill="#2a3552"/>
+      <ellipse cx="-16" cy="-18" rx="10" ry="16" fill="#fff" opacity=".85" transform="rotate(20 -16 -18)"/>
+      <circle cx="0" cy="96" r="4" fill="#2a3552"/>
+    </g>
+  </defs>
+  <rect width="800" height="600" fill="url(#fond)"/>
+  <ellipse cx="400" cy="500" rx="330" ry="40" fill="#000" opacity=".5" filter="url(#flou)"/>
+  <!-- boîtier -->
+  <rect x="250" y="270" width="300" height="210" rx="70" fill="url(#boitier)"/>
+  <path d="M250 340 Q250 270 320 270 L480 270 Q550 270 550 340 L550 360 L250 360 Z" fill="url(#bouchon)"/>
+  <rect x="250" y="357" width="300" height="5" fill="#aab3c8" opacity=".8"/>
+  <rect x="384" y="350" width="32" height="20" rx="10" fill="#e1e6f0" stroke="#aab3c8" stroke-width="2"/>
+  <circle cx="400" cy="430" r="7" fill="#31d37a"/><circle cx="400" cy="430" r="13" fill="#31d37a" opacity=".25"/>
+  <ellipse cx="320" cy="300" rx="45" ry="12" fill="#fff" opacity=".8"/>
+  <!-- oreillettes -->
+  <use href="#oreillette" transform="translate(150 410) rotate(-18)"/>
+  <use href="#oreillette" transform="translate(650 410) rotate(18) scale(-1 1)"/>
+</svg>
