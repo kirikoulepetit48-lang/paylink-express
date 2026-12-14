@@ -250,7 +250,7 @@
       $("titre").textContent = lien.titre;
       $("prix").textContent = PayLink.prix(lien.prix, lien.devise);
       $("description").textContent = lien.description;
-      $("vendeur").textContent = "Vendu par " + D.vendeur().nom;
+      $("vendeur").textContent = "Vendu par " + D.nomVendeur(lien);
 
       /* Une vue par visite (pas à chaque rechargement) */
       try {
