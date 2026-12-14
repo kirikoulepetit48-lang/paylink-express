@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>Connexion - PayLink Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="vendeur.css?v=3">
+</head>
+<body>
+
+  <main class="auth-page">
+    <a class="logo" href="index.html" aria-label="PayLink Express, accueil">
+      <span class="logo-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </span>
+      <span>PayLink Express</span>
+    </a>
+
+    <!-- Déjà connecté -->
+    <section id="deja" hidden>
+      <h1 class="auth-titre">Vous êtes connecté</h1>
+      <p class="auth-sous" id="deja-texte"></p>
+      <div class="carte actions-colonne">
+        <a class="btn btn-primaire btn-plein" id="deja-continuer" href="creer-lien.html">Continuer</a>
+        <button type="button" class="btn btn-contour btn-plein" id="deja-sortir">Changer de compte</button>
+      </div>
+    </section>
+
+    <!-- Connexion / inscription -->
+    <section id="formulaires">
+      <h1 class="auth-titre" id="titre">Bon retour parmi nous</h1>
+      <p class="auth-sous" id="sous">Connectez-vous pour gérer vos liens de vente.</p>
+
+      <div class="carte">
+        <div class="segments" role="tablist" aria-label="Connexion ou inscription">
+          <button type="button" role="tab" id="tab-connexion" aria-selected="true" aria-controls="form-connexion">Connexion</button>
+          <button type="button" role="tab" id="tab-inscription" aria-selected="false" aria-controls="form-inscription">Créer un compte</button>
+        </div>
+
+        <div class="alerte" id="alerte" role="alert" hidden style="margin-top:16px;margin-bottom:0"></div>
+
+        <form class="auth-formulaire" id="form-connexion" novalidate>
+          <label class="champ" id="c-email">
+            <span class="lib">Adresse email</span>
+            <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="vous@exemple.com">
+            <div class="message-erreur"></div>
+          </label>
+          <label class="champ" id="c-mdp">
+            <span class="lib">Mot de passe</span>
+            <div class="mdp-zone">
+              <input type="password" id="mdp" autocomplete="current-password" placeholder="Votre mot de passe">
+              <button type="button" class="mdp-voir" data-cible="mdp">Afficher</button>
+            </div>
+            <div class="message-erreur"></div>
+          </label>
+          <button type="submit" class="btn btn-primaire btn-plein" id="btn-connexion">Se connecter</button>
+        </form>
+
+        <form class="auth-formulaire" id="form-inscription" hidden novalidate>
+          <label class="champ" id="i-nom">
+            <span class="lib">Nom de votre boutique</span>
+            <input type="text" id="i-nom-champ" autocomplete="organization" placeholder="Ex. Maison Wax &amp; Co">
+            <div class="message-erreur"></div>
+          </label>
+          <label class="champ" id="i-email">
+            <span class="lib">Adresse email</span>
+            <input type="email" id="i-email-champ" autocomplete="email" inputmode="email" placeholder="vous@exemple.com">
+            <div class="message-erreur"></div>
+          </label>
+          <label class="champ" id="i-mdp">
+            <span class="lib">Mot de passe</span>
+            <div class="mdp-zone">
+              <input type="password" id="i-mdp-champ" autocomplete="new-password" placeholder="6 caractères minimum">
+              <button type="button" class="mdp-voir" data-cible="i-mdp-champ">Afficher</button>
+            </div>
+            <div class="message-erreur"></div>
+          </label>
+          <button type="submit" class="btn btn-primaire btn-plein" id="btn-inscription">Créer mon compte gratuit</button>
+        </form>
+
+        <p class="sep">ou</p>
+        <button type="button" class="btn btn-contour btn-plein" id="btn-demo" style="margin-top:12px">Essayer avec le compte de démonstration</button>
+      </div>
+
+      <p class="note">Mode démonstration : votre compte est enregistré sur ce téléphone uniquement. La connexion en ligne, utilisable depuis plusieurs appareils, arrive dans une prochaine étape.</p>
+    </section>
+  </main>
+
+  <script src="app.js?v=3"></script>
+  <script>
+    (function () {
+      var P = PayLink, A = P.auth;
+      var params = new URLSearchParams(window.location.search);
+
+      /* Page d'arrivée après connexion : seulement un fichier .html de ce site */
+      var ACCUEIL_VENDEUR = "creer-lien.html";
+      var demande = params.get("retour") || "";
+      var retour = /^[a-z0-9\-]+\.html(\?[^#\s]*)?$/i.test(demande) ? demande : ACCUEIL_VENDEUR;
+
+      function $(id) { return document.getElementById(id); }
+
+      /* ---------- Déjà connecté ---------- */
+      var actuel = A.utilisateur();
+      if (actuel) {
+        $("deja").hidden = false;
+        $("formulaires").hidden = true;
+        $("deja-texte").textContent = "Compte : " + actuel.nom + " (" + actuel.email + ")";
+        $("deja-continuer").href = retour;
+        $("deja-sortir").addEventListener("click", function () {
+          A.deconnecter();
+          window.location.reload();
+        });
+        return;
+      }
+
+      /* ---------- Onglets ---------- */
+      var onglets = { connexion: $("tab-connexion"), inscription: $("tab-inscription") };
+      var formes = { connexion: $("form-connexion"), inscription: $("form-inscription") };
+      var textes = {
+        connexion: ["Bon retour parmi nous", "Connectez-vous pour gérer vos liens de vente."],
+        inscription: ["Créez votre compte", "Gratuit, sans carte bancaire. Votre premier lien en 30 secondes."]
+      };
+      function afficher(nom) {
+        Object.keys(onglets).forEach(function (k) {
+          onglets[k].setAttribute("aria-selected", String(k === nom));
+          formes[k].hidden = (k !== nom);
+        });
+        $("titre").textContent = textes[nom][0];
+        $("sous").textContent = textes[nom][1];
+        message("");
+        effacerErreurs();
+      }
+      onglets.connexion.addEventListener("click", function () { afficher("connexion"); });
+      onglets.inscription.addEventListener("click", function () { afficher("inscription"); });
+      afficher(window.location.hash === "#inscription" ? "inscription" : "connexion");
+
+      /* ---------- Messages ---------- */
+      function message(texte) {
+        var a = $("alerte");
+        a.textContent = texte;
+        a.hidden = !texte;
+      }
+      function erreurChamp(id, texte) {
+        var zone = $(id);
+        zone.classList.toggle("erreur", !!texte);
+        zone.querySelector(".message-erreur").textContent = texte || "";
+        return !texte;
+      }
+      function effacerErreurs() {
+        ["c-email", "c-mdp", "i-nom", "i-email", "i-mdp"].forEach(function (id) { erreurChamp(id, ""); });
+      }
+      var courriel = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+
+      /* ---------- Afficher / masquer le mot de passe ---------- */
+      Array.prototype.forEach.call(document.querySelectorAll(".mdp-voir"), function (b) {
+        b.addEventListener("click", function () {
+          var champ = $(b.getAttribute("data-cible"));
+          var cache = champ.type === "password";
+          champ.type = cache ? "text" : "password";
+          b.textContent = cache ? "Masquer" : "Afficher";
+        });
+      });
+
+      /* ---------- Envoi ---------- */
+      function occupe(bouton, texte, enCours) {
+        if (enCours) { bouton.dataset.texte = bouton.textContent; bouton.textContent = texte; }
+        else { bouton.textContent = bouton.dataset.texte || bouton.textContent; }
+        bouton.disabled = enCours;
+      }
+      function reussi(utilisateur) {
+        P.toast("Bienvenue, " + utilisateur.nom + " !");
+        window.location.href = retour;
+      }
+
+      formes.connexion.addEventListener("submit", function (e) {
+        e.preventDefault();
+        message("");
+        var email = $("email").value.trim(), mdp = $("mdp").value;
+        var ok1 = erreurChamp("c-email", courriel.test(email) ? "" : "Entrez une adresse email valide.");
+        var ok2 = erreurChamp("c-mdp", mdp ? "" : "Entrez votre mot de passe.");
+        if (!(ok1 && ok2)) { return; }
+        var bouton = $("btn-connexion");
+        occupe(bouton, "Connexion…", true);
+        A.connecter(email, mdp).then(reussi, function (err) {
+          occupe(bouton, "", false);
+          message(err.message);
+        });
+      });
+
+      formes.inscription.addEventListener("submit", function (e) {
+        e.preventDefault();
+        message("");
+        var nom = $("i-nom-champ").value.trim();
+        var email = $("i-email-champ").value.trim();
+        var mdp = $("i-mdp-champ").value;
+        var ok1 = erreurChamp("i-nom", nom.length >= 2 ? "" : "Entrez le nom de votre boutique.");
+        var ok2 = erreurChamp("i-email", courriel.test(email) ? "" : "Entrez une adresse email valide.");
+        var ok3 = erreurChamp("i-mdp", mdp.length >= 6 ? "" : "Au moins 6 caractères.");
+        if (!(ok1 && ok2 && ok3)) { return; }
+        var bouton = $("btn-inscription");
+        occupe(bouton, "Création du compte…", true);
+        A.inscrire(nom, email, mdp).then(reussi, function (err) {
+          occupe(bouton, "", false);
+          message(err.message);
+        });
+      });
+
+      /* ---------- Compte de démonstration ---------- */
+      $("btn-demo").addEventListener("click", function () {
+        var bouton = $("btn-demo");
+        occupe(bouton, "Connexion…", true);
+        A.connecter(A.DEMO_EMAIL, A.DEMO_MDP).then(reussi, function (err) {
+          occupe(bouton, "", false);
+          message(err.message);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
