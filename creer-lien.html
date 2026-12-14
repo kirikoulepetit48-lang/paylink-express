@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>Créer un lien de vente - PayLink Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="vendeur.css?v=3">
+</head>
+<body>
+
+  <header class="app-entete">
+    <div class="app-barre">
+      <a class="logo" href="index.html" aria-label="PayLink Express, accueil">
+        <span class="logo-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span>PayLink</span>
+      </a>
+      <div class="app-droite">
+        <span class="app-nom" id="nom-boutique"></span>
+        <button type="button" class="btn btn-contour btn-petit" id="deconnexion">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 id="titre-page">Créer un lien de vente</h1>
+    <p class="page-sous" id="sous-page">Remplissez ce formulaire, votre page d'achat est prête en 30 secondes.</p>
+
+    <!-- Limite du plan gratuit -->
+    <section id="limite" hidden style="margin-top:18px">
+      <div class="carte">
+        <h2>Vous avez atteint la limite du plan Gratuit</h2>
+        <p class="page-sous" style="margin:0 0 16px">Le plan Gratuit permet 3 liens actifs. Passez en Pro (9 $ par mois) pour des liens illimités.</p>
+        <div class="actions-colonne">
+          <a class="btn btn-primaire btn-plein" href="index.html#tarifs">Voir le plan Pro</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulaire -->
+    <form id="formulaire" novalidate style="margin-top:18px">
+      <div class="carte">
+        <h2>Photo du produit</h2>
+        <div class="photo-zone">
+          <div class="photo-apercu" id="apercu" role="img" aria-label="Aperçu de la photo">Aucune photo pour le moment</div>
+          <div class="photo-actions">
+            <label class="btn btn-contour btn-petit" for="fichier" id="lib-fichier">Choisir une photo</label>
+            <input type="file" id="fichier" accept="image/*">
+            <button type="button" class="btn btn-contour btn-petit" id="retirer" hidden>Retirer</button>
+          </div>
+          <span class="aide" style="font-size:.82rem;color:var(--gris)">Une belle photo augmente nettement les commandes. Elle est réduite automatiquement.</span>
+        </div>
+      </div>
+
+      <div class="carte">
+        <h2>Votre produit</h2>
+        <label class="champ" id="c-titre">
+          <span class="lib">Nom du produit</span>
+          <input type="text" id="titre" maxlength="80" placeholder="Ex. Pagne Wax Premium, 6 yards">
+          <div class="message-erreur"></div>
+        </label>
+        <label class="champ" id="c-desc">
+          <span class="lib">Description courte</span>
+          <textarea id="description" maxlength="200" placeholder="Ex. Coton 100 %, motifs wax. Livraison sous 48 h."></textarea>
+          <span class="aide"><span id="compteur">0</span> / 200 caractères</span>
+        </label>
+        <div class="ligne-2">
+          <label class="champ" id="c-prix">
+            <span class="lib">Prix</span>
+            <input type="text" id="prix" inputmode="decimal" placeholder="Ex. 28">
+            <div class="message-erreur"></div>
+          </label>
+          <label class="champ" id="c-devise">
+            <span class="lib">Devise</span>
+            <select id="devise">
+              <option value="USD">USD $</option>
+              <option value="EUR">EUR €</option>
+              <option value="CDF">CDF FC</option>
+              <option value="XOF">XOF FCFA</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="carte">
+        <h2>Votre numéro WhatsApp</h2>
+        <div class="champ" id="c-wa" style="margin-top:0">
+          <span class="lib">Les commandes vous sont envoyées sur ce numéro</span>
+          <div class="ligne-whatsapp">
+            <select id="indicatif" aria-label="Indicatif du pays"></select>
+            <input type="tel" id="numero" inputmode="tel" autocomplete="tel-national" placeholder="Ex. 97 123 45 67" aria-label="Numéro WhatsApp">
+          </div>
+          <div class="message-erreur"></div>
+        </div>
+      </div>
+
+      <div class="carte" id="c-paiements">
+        <h2>Moyens de paiement acceptés</h2>
+        <p class="groupe-titre">Mobile Money</p>
+        <div class="cases">
+          <label class="case"><input type="checkbox" name="paiement" value="M-Pesa"><span>M-Pesa</span></label>
+          <label class="case"><input type="checkbox" name="paiement" value="Airtel Money"><span>Airtel Money</span></label>
+          <label class="case"><input type="checkbox" name="paiement" value="Orange Money"><span>Orange Money</span></label>
+          <label class="case"><input type="checkbox" name="paiement" value="Wave"><span>Wave</span></label>
+        </div>
+        <p class="groupe-titre">Autres moyens</p>
+        <div class="cases">
+          <label class="case"><input type="checkbox" name="paiement" value="Carte bancaire"><span>Carte bancaire</span></label>
+          <label class="case"><input type="checkbox" name="paiement" value="Paiement à la livraison"><span>Paiement à la livraison</span></label>
+        </div>
+        <div class="message-erreur" id="e-paiements"></div>
+        <p class="note">Le client choisit son moyen de paiement, puis vous confirme la commande sur WhatsApp. Aucun paiement n'est prélevé automatiquement.</p>
+      </div>
+
+      <button type="submit" class="btn btn-primaire btn-plein" id="envoyer" style="margin-top:18px">Créer mon lien</button>
+    </form>
+
+    <!-- Lien créé -->
+    <section id="succes" hidden style="margin-top:18px">
+      <div class="carte succes-lien">
+        <div class="succes-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 id="succes-titre" style="font-size:1.4rem;margin-bottom:6px">Votre lien est prêt</h2>
+        <p class="page-sous" id="succes-texte">Collez-le dans votre bio TikTok, votre statut WhatsApp ou vos publications.</p>
+        <div class="url-boite" id="url"></div>
+        <div class="actions-colonne">
+          <button type="button" class="btn btn-primaire btn-plein" id="copier">Copier le lien</button>
+          <a class="btn btn-contour btn-plein" id="voir" href="#">Voir la page client</a>
+          <a class="btn btn-contour btn-plein" id="partager" href="#" target="_blank" rel="noopener">Partager sur WhatsApp</a>
+          <a class="btn btn-contour btn-plein" href="creer-lien.html">Créer un autre lien</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js?v=3"></script>
+  <script>
+    (function () {
+      var P = PayLink, D = P.donnees, A = P.auth;
+      var utilisateur = A.exiger();
+      if (!utilisateur) { return; }
+
+      function $(id) { return document.getElementById(id); }
+      $("nom-boutique").textContent = utilisateur.nom;
+      $("deconnexion").addEventListener("click", function () {
+        A.deconnecter();
+        window.location.href = "login.html";
+      });
+
+      /* ---------- Indicatifs ---------- */
+      var INDICATIFS = [
+        ["+243", "RDC"], ["+221", "Sénégal"], ["+225", "Côte d'Ivoire"], ["+237", "Cameroun"],
+        ["+242", "Congo-Brazzaville"], ["+223", "Mali"], ["+229", "Bénin"], ["+228", "Togo"],
+        ["+241", "Gabon"], ["+226", "Burkina Faso"], ["+224", "Guinée"], ["+257", "Burundi"],
+        ["+250", "Rwanda"], ["+33", "France"], ["+32", "Belgique"], ["+1", "Canada / États-Unis"]
+      ];
+      var selIndicatif = $("indicatif");
+      INDICATIFS.forEach(function (i) {
+        var o = document.createElement("option");
+        o.value = i[0]; o.textContent = i[0] + " " + i[1];
+        selIndicatif.appendChild(o);
+      });
+      function separerNumero(complet) {
+        var chiffres = String(complet || "").replace(/[^\d+]/g, "");
+        var meilleur = null;
+        INDICATIFS.forEach(function (i) {
+          if (chiffres.indexOf(i[0]) === 0 && (!meilleur || i[0].length > meilleur.length)) { meilleur = i[0]; }
+        });
+        if (!meilleur) { return { indicatif: "+243", numero: chiffres.replace(/\D/g, "") }; }
+        return { indicatif: meilleur, numero: chiffres.slice(meilleur.length) };
+      }
+
+      /* ---------- Création ou modification ---------- */
+      var idModif = new URLSearchParams(window.location.search).get("id");
+      var existant = idModif ? D.lien(idModif) : null;
+      if (idModif && (!existant || existant.proprietaire !== utilisateur.email)) {
+        $("titre-page").textContent = "Lien introuvable";
+        $("sous-page").textContent = "Ce lien n'existe pas ou ne vous appartient pas.";
+        $("formulaire").hidden = true;
+        return;
+      }
+      if (existant) {
+        $("titre-page").textContent = "Modifier le lien";
+        $("sous-page").textContent = "Vos changements sont visibles tout de suite sur la page client.";
+        $("envoyer").textContent = "Enregistrer les modifications";
+      } else if (!D.peutActiver(utilisateur)) {
+        $("limite").hidden = false;
+        $("formulaire").hidden = true;
+        $("sous-page").textContent = "Il faut d'abord libérer une place ou passer en Pro.";
+        return;
+      }
+
+      /* ---------- Photo ---------- */
+      var imageData = existant ? existant.image : null;
+      var apercu = $("apercu");
+      function majApercu() {
+        if (imageData) {
+          apercu.style.backgroundImage = 'url("' + imageData + '")';
+          apercu.classList.add("rempli");
+          apercu.textContent = "";
+          $("retirer").hidden = false;
+          $("lib-fichier").textContent = "Changer la photo";
+        } else {
+          apercu.style.backgroundImage = "";
+          apercu.classList.remove("rempli");
+          apercu.textContent = "Aucune photo pour le moment";
+          $("retirer").hidden = true;
+          $("lib-fichier").textContent = "Choisir une photo";
+        }
+      }
+      $("fichier").addEventListener("change", function () {
+        var f = $("fichier").files[0];
+        if (!f) { return; }
+        apercu.textContent = "Préparation de la photo…";
+        P.redimensionnerImage(f, 800).then(function (data) {
+          imageData = data;
+          majApercu();
+        }, function (err) {
+          majApercu();
+          P.toast(err.message);
+        });
+        $("fichier").value = "";
+      });
+      $("retirer").addEventListener("click", function () { imageData = null; majApercu(); });
+
+      /* ---------- Préremplissage ---------- */
+      var description = $("description");
+      description.addEventListener("input", function () { $("compteur").textContent = description.value.length; });
+      var wa = separerNumero(existant ? existant.whatsapp : utilisateur.whatsapp);
+      selIndicatif.value = wa.indicatif;
+      $("numero").value = wa.numero;
+      if (existant) {
+        $("titre").value = existant.titre;
+        description.value = existant.description || "";
+        $("prix").value = String(existant.prix).replace(".", ",");
+        $("devise").value = existant.devise;
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="paiement"]'), function (c) {
+          c.checked = existant.paiements.indexOf(c.value) !== -1;
+        });
+      }
+      $("compteur").textContent = description.value.length;
+      majApercu();
+
+      /* ---------- Validation ---------- */
+      function erreur(id, texte) {
+        var zone = $(id);
+        zone.classList.toggle("erreur", !!texte);
+        zone.querySelector(".message-erreur").textContent = texte || "";
+        return !texte;
+      }
+      function valider() {
+        var titre = $("titre").value.trim();
+        var prix = Number(String($("prix").value).replace(/\s/g, "").replace(",", "."));
+        var numero = $("numero").value.replace(/\D/g, "").replace(/^0+/, "");
+        var paiements = Array.prototype.filter.call(document.querySelectorAll('input[name="paiement"]'), function (c) { return c.checked; })
+          .map(function (c) { return c.value; });
+        var ok1 = erreur("c-titre", titre.length >= 3 ? "" : "Entrez le nom du produit.");
+        var ok2 = erreur("c-prix", (isFinite(prix) && prix > 0 && prix < 1e9 && $("prix").value.trim()) ? "" : "Entrez un prix supérieur à 0.");
+        var ok3 = erreur("c-wa", (numero.length >= 6 && numero.length <= 13) ? "" : "Entrez un numéro WhatsApp valide.");
+        var ok4 = paiements.length > 0;
+        $("e-paiements").textContent = ok4 ? "" : "Choisissez au moins un moyen de paiement.";
+        if (!(ok1 && ok2 && ok3 && ok4)) {
+          var premier = document.querySelector(".champ.erreur input, #c-paiements .message-erreur:not(:empty)");
+          if (premier) { premier.scrollIntoView({ block: "center" }); if (premier.focus) { premier.focus(); } }
+          return null;
+        }
+        return {
+          titre: titre, description: description.value.trim(), prix: prix, devise: $("devise").value,
+          whatsapp: selIndicatif.value + " " + numero, paiements: paiements
+        };
+      }
+
+      var PALETTES = [["#12204a", "#5b7cfa"], ["#8e1b3a", "#e8566f"], ["#178a5c", "#6fd3a5"], ["#6b3f1d", "#c98b4e"], ["#1f6f8b", "#f2b632"], ["#5b2a86", "#c08bf0"]];
+      function teintePour(texte) {
+        var h = 0;
+        for (var i = 0; i < texte.length; i++) { h = (h * 31 + texte.charCodeAt(i)) >>> 0; }
+        return PALETTES[h % PALETTES.length];
+      }
+
+      /* ---------- Enregistrement ---------- */
+      $("formulaire").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var v = valider();
+        if (!v) { return; }
+        if (!existant && !D.peutActiver(utilisateur)) { window.location.reload(); return; }
+
+        var lien = existant ? JSON.parse(JSON.stringify(existant)) : {};
+        lien.titre = v.titre; lien.description = v.description; lien.prix = v.prix; lien.devise = v.devise;
+        lien.whatsapp = v.whatsapp; lien.paiements = v.paiements; lien.image = imageData;
+        if (!lien.teinte) { lien.teinte = teintePour(v.titre); }
+
+        var enregistre = D.enregistrerLien(lien, utilisateur.email);
+        var relu = D.lien(enregistre.id);
+        if (!relu || relu.image !== (imageData || null)) {
+          P.toast("La mémoire du téléphone est pleine. Essayez avec une photo plus petite.");
+          return;
+        }
+        A.majProfil({ whatsapp: v.whatsapp });
+        montrerSucces(enregistre);
+      });
+
+      function montrerSucces(lien) {
+        var url = P.lienPartage(lien.id);
+        $("formulaire").hidden = true;
+        $("succes").hidden = false;
+        $("titre-page").textContent = existant ? "Lien mis à jour" : "Bravo !";
+        $("sous-page").textContent = "";
+        $("succes-titre").textContent = existant ? "Vos modifications sont enregistrées" : "Votre lien est prêt";
+        $("url").textContent = url;
+        $("voir").href = url;
+        $("partager").href = "https://wa.me/?text=" + encodeURIComponent("Découvrez " + lien.titre + " : " + url);
+        $("copier").onclick = function () { P.copierLien(lien.id); };
+        window.scrollTo(0, 0);
+      }
+    })();
+  </script>
+</body>
+</html>
