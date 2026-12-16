@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>Tableau de bord - PayLink Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="vendeur.css?v=3">
+  <style>
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat-large { grid-column: 1 / -1; background: var(--nuit); border-color: var(--nuit); }
+    .stat-large .stat-nom, .stat-large .stat-detail { color: #c9d2ee; }
+    .stat-large .stat-valeur { color: var(--blanc); font-size: 1.9rem; }
+    .onglets-tableau { margin-top: 18px; }
+    .meta-lien { display: inline-block; margin-top: 4px; font-size: .82rem; font-weight: 700; color: var(--nuit); }
+    .cmd-client a { color: inherit; text-decoration: none; }
+    .cmd-wa { min-height: 44px; }
+    .lien-actions .btn-copie { width: 100%; }
+    .lien-actions .rangee { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lien-actions .btn { white-space: normal; line-height: 1.15; text-align: center; padding: 6px 8px; }
+    .bandeau-plan a { color: var(--corail-fonce); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header class="app-entete">
+    <div class="app-barre">
+      <a class="logo" href="index.html" aria-label="PayLink Express, accueil">
+        <span class="logo-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span>PayLink</span>
+      </a>
+      <div class="app-droite">
+        <span class="app-nom" id="nom-boutique"></span>
+        <button type="button" class="btn btn-contour btn-petit" id="deconnexion">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1>Tableau de bord</h1>
+    <p class="page-sous" id="sous-titre"></p>
+
+    <div class="stats" id="stats"></div>
+
+    <a class="btn btn-primaire btn-plein cta-creer" href="creer-lien.html">+ Créer un nouveau lien de vente</a>
+    <p class="bandeau-plan" id="plan"></p>
+
+    <div class="segments onglets-tableau" role="tablist" aria-label="Sections du tableau de bord">
+      <button type="button" role="tab" id="tab-liens" aria-selected="true">Mes liens</button>
+      <button type="button" role="tab" id="tab-commandes" aria-selected="false">Commandes reçues</button>
+    </div>
+
+    <section id="vue-liens">
+      <div class="liste" id="liste-liens"></div>
+    </section>
+
+    <section id="vue-commandes" hidden>
+      <div class="filtres" id="filtres" role="group" aria-label="Filtrer les commandes"></div>
+      <div class="liste" id="liste-commandes"></div>
+      <p class="note">Mode démonstration : les commandes passées depuis ce téléphone apparaissent ici. Avec la connexion en ligne, elles arriveront depuis tous les téléphones de vos clients.</p>
+    </section>
+  </main>
+
+  <script src="app.js?v=3"></script>
+  <script>
+    (function () {
+      var P = PayLink, D = P.donnees, A = P.auth;
+      var utilisateur = A.exiger();
+      if (!utilisateur) { return; }
+
+      function $(id) { return document.getElementById(id); }
+      function el(tag, classe, texte) {
+        var e = document.createElement(tag);
+        if (classe) { e.className = classe; }
+        if (texte !== undefined) { e.textContent = texte; }
+        return e;
+      }
+      function pluriel(n, un, plusieurs) { return n + " " + (n > 1 ? plusieurs : un); }
+
+      $("nom-boutique").textContent = utilisateur.nom;
+      $("deconnexion").addEventListener("click", function () {
+        A.deconnecter();
+        window.location.href = "login.html";
+      });
+
+      var filtreActif = "Toutes";
+
+      /* ---------- Statistiques ---------- */
+      function carte(nom, valeur, detail, grande) {
+        var c = el("div", "stat" + (grande ? " stat-large" : ""));
+        c.appendChild(el("div", "stat-nom", nom));
+        c.appendChild(el("div", "stat-valeur", valeur));
+        if (detail) { c.appendChild(el("div", "stat-detail", detail)); }
+        return c;
+      }
+      function dessinerStats() {
+        var s = D.stats(utilisateur.email);
+        var devises = Object.keys(s.ventesParDevise);
+        var valeur, detail;
+        if (devises.length === 0) {
+          valeur = P.prix(0, "USD"); detail = "Commandes payées ou livrées";
+        } else if (devises.length === 1) {
+          valeur = P.prix(s.ventesParDevise[devises[0]], devises[0]); detail = "Commandes payées ou livrées";
+        } else {
+          valeur = "≈ " + P.prix(s.totalEstimeUSD, "USD");
+          detail = "Estimation en dollars (" + devises.join(", ") + ")";
+        }
+        var zone = $("stats");
+        zone.innerHTML = "";
+        zone.appendChild(carte("Total des ventes", valeur, detail, true));
+        zone.appendChild(carte("Commandes", String(s.commandes), s.enAttente ? pluriel(s.enAttente, "en attente", "en attente") : "Aucune en attente"));
+        zone.appendChild(carte("Liens actifs", String(s.liensActifs)));
+
+        $("sous-titre").textContent = "Bonjour, " + utilisateur.nom + ".";
+        var plan = $("plan");
+        plan.innerHTML = "";
+        if (utilisateur.plan === "pro") {
+          plan.appendChild(document.createTextNode("Plan "));
+          plan.appendChild(el("strong", "", "Pro"));
+          plan.appendChild(document.createTextNode(" : liens illimités."));
+        } else {
+          plan.appendChild(document.createTextNode("Plan "));
+          plan.appendChild(el("strong", "", "Gratuit"));
+          plan.appendChild(document.createTextNode(" : " + s.liensActifs + " / " + D.limiteGratuit + " liens actifs. "));
+          var a = el("a", "", "Passer en Pro");
+          a.href = "index.html#tarifs";
+          plan.appendChild(a);
+        }
+      }
+
+      /* ---------- Liens ---------- */
+      function dessinerLiens() {
+        var zone = $("liste-liens");
+        zone.innerHTML = "";
+        var liens = D.liensDe(utilisateur.email);
+        $("tab-liens").textContent = "Mes liens (" + liens.length + ")";
+
+        if (!liens.length) {
+          var vide = el("div", "vide");
+          vide.appendChild(el("h2", "", "Vous n'avez pas encore de lien"));
+          vide.appendChild(el("p", "", "Créez votre premier lien de vente en 30 secondes, puis partagez-le sur WhatsApp ou TikTok."));
+          var a = el("a", "btn btn-primaire", "Créer mon premier lien");
+          a.href = "creer-lien.html";
+          vide.appendChild(a);
+          zone.appendChild(vide);
+          return;
+        }
+
+        liens.forEach(function (l) {
+          var st = D.statsLien(l.id);
+          var carteLien = el("article", "lien-carte");
+
+          var haut = el("div", "lien-haut");
+          var mini = el("div", "miniature");
+          mini.style.background = P.visuel(l);
+          mini.setAttribute("role", "img");
+          mini.setAttribute("aria-label", "Photo : " + l.titre);
+          haut.appendChild(mini);
+          var texte = el("div");
+          var titre = el("div", "lien-titre", l.titre);
+          titre.appendChild(el("span", "badge " + (l.actif ? "b-actif" : "b-pause"), l.actif ? "Actif" : "En pause"));
+          texte.appendChild(titre);
+          texte.appendChild(el("div", "lien-prix", P.prix(l.prix, l.devise)));
+          texte.appendChild(el("div", "lien-meta", pluriel(st.vues, "vue", "vues") + " - " + pluriel(st.ventes, "vente", "ventes")));
+          var voir = el("a", "meta-lien", "Voir la page client");
+          voir.href = P.lienPartage(l.id);
+          voir.target = "_blank"; voir.rel = "noopener";
+          texte.appendChild(voir);
+          haut.appendChild(texte);
+          carteLien.appendChild(haut);
+
+          var actions = el("div", "lien-actions");
+          var copie = el("button", "btn btn-primaire btn-petit btn-copie", "Copier le lien");
+          copie.type = "button";
+          copie.addEventListener("click", function () { P.copierLien(l.id); });
+          actions.appendChild(copie);
+
+          var rangee = el("div", "rangee");
+          var modif = el("a", "btn btn-contour btn-petit", "Modifier");
+          modif.href = "creer-lien.html?id=" + encodeURIComponent(l.id);
+          rangee.appendChild(modif);
+
+          var pause = el("button", "btn btn-contour btn-petit", l.actif ? "Pause" : "Réactiver");
+          pause.type = "button";
+          pause.addEventListener("click", function () {
+            if (!l.actif && !D.peutActiver(utilisateur, l.id)) {
+              P.toast("Limite du plan Gratuit atteinte : " + D.limiteGratuit + " liens actifs.");
+              return;
+            }
+            D.basculerActif(l.id);
+            P.toast(l.actif ? "Lien mis en pause." : "Lien réactivé.");
+            tout();
+          });
+          rangee.appendChild(pause);
+
+          var suppr = el("button", "btn btn-danger btn-petit", "Supprimer");
+          suppr.type = "button";
+          suppr.addEventListener("click", function () {
+            P.confirmer({
+              titre: "Supprimer ce lien ?",
+              texte: "« " + l.titre + " » ne sera plus accessible à vos clients. Vos commandes déjà reçues restent dans la liste.",
+              ok: "Supprimer"
+            }).then(function (oui) {
+              if (!oui) { return; }
+              D.supprimerLien(l.id);
+              P.toast("Lien supprimé.");
+              tout();
+            });
+          });
+          rangee.appendChild(suppr);
+          actions.appendChild(rangee);
+          carteLien.appendChild(actions);
+          zone.appendChild(carteLien);
+        });
+      }
+
+      /* ---------- Commandes ---------- */
+      function classeStatut(s) { return s === "Payé" ? "b-paye" : s === "Livré" ? "b-livre" : "b-attente"; }
+
+      function dessinerCommandes() {
+        var toutes = D.commandesDe(utilisateur.email);
+        var attente = toutes.filter(function (c) { return c.statut === "En attente"; }).length;
+        $("tab-commandes").textContent = "Commandes reçues (" + toutes.length + ")";
+
+        var filtres = $("filtres");
+        filtres.innerHTML = "";
+        ["Toutes"].concat(P.STATUTS).forEach(function (nom) {
+          var n = nom === "Toutes" ? toutes.length : toutes.filter(function (c) { return c.statut === nom; }).length;
+          var b = el("button", "", nom + " (" + n + ")");
+          b.type = "button";
+          b.setAttribute("aria-pressed", String(filtreActif === nom));
+          b.addEventListener("click", function () { filtreActif = nom; dessinerCommandes(); });
+          filtres.appendChild(b);
+        });
+
+        var zone = $("liste-commandes");
+        zone.innerHTML = "";
+        var liste = filtreActif === "Toutes" ? toutes : toutes.filter(function (c) { return c.statut === filtreActif; });
+
+        if (!liste.length) {
+          var vide = el("div", "vide");
+          vide.appendChild(el("h2", "", toutes.length ? "Aucune commande dans cette catégorie" : "Aucune commande pour le moment"));
+          vide.appendChild(el("p", "", toutes.length ? "Choisissez un autre filtre pour voir vos commandes." : "Partagez votre lien en bio ou en statut : chaque commande apparaîtra ici."));
+          zone.appendChild(vide);
+          return;
+        }
+
+        liste.forEach(function (c) {
+          var carteCmd = el("article", "cmd-carte");
+          var haut = el("div", "cmd-haut");
+          var id = el("span", "cmd-id", c.id);
+          id.appendChild(el("span", "badge " + classeStatut(c.statut), c.statut));
+          haut.appendChild(id);
+          haut.appendChild(el("span", "cmd-date", P.dateCourte(c.date)));
+          carteCmd.appendChild(haut);
+
+          carteCmd.appendChild(el("div", "cmd-client", c.client.nom));
+          carteCmd.appendChild(el("div", "cmd-ligne", c.client.telephone));
+          carteCmd.appendChild(el("div", "cmd-ligne", c.client.adresse));
+          carteCmd.appendChild(el("div", "cmd-ligne", "Paiement : " + c.paiement));
+
+          var produit = el("div", "cmd-produit");
+          produit.appendChild(el("span", "", c.quantite + " x " + c.produit));
+          produit.appendChild(el("strong", "", P.prix(c.total, c.devise)));
+          carteCmd.appendChild(produit);
+
+          var actions = el("div", "cmd-actions");
+          var select = document.createElement("select");
+          select.setAttribute("aria-label", "Statut de la commande " + c.id);
+          P.STATUTS.forEach(function (s) {
+            var o = document.createElement("option");
+            o.value = s; o.textContent = s; o.selected = (s === c.statut);
+            select.appendChild(o);
+          });
+          select.addEventListener("change", function () {
+            D.changerStatut(c.id, select.value);
+            P.toast("Statut mis à jour : " + select.value + ".");
+            tout();
+          });
+          actions.appendChild(select);
+
+          var chiffres = String(c.client.telephone).replace(/\D/g, "");
+          var wa = el("a", "btn btn-contour btn-petit cmd-wa", "Écrire au client");
+          wa.href = "https://wa.me/" + chiffres + "?text=" + encodeURIComponent(
+            "Bonjour " + c.client.nom + ", votre commande " + c.id + " (" + c.quantite + " x " + c.produit + ") est bien reçue."
+          );
+          wa.target = "_blank"; wa.rel = "noopener";
+          actions.appendChild(wa);
+          carteCmd.appendChild(actions);
+          zone.appendChild(carteCmd);
+        });
+      }
+
+      /* ---------- Onglets ---------- */
+      function afficherOnglet(nom) {
+        var liens = nom === "liens";
+        $("tab-liens").setAttribute("aria-selected", String(liens));
+        $("tab-commandes").setAttribute("aria-selected", String(!liens));
+        $("vue-liens").hidden = !liens;
+        $("vue-commandes").hidden = liens;
+      }
+      $("tab-liens").addEventListener("click", function () { afficherOnglet("liens"); });
+      $("tab-commandes").addEventListener("click", function () { afficherOnglet("commandes"); });
+
+      function tout() { dessinerStats(); dessinerLiens(); dessinerCommandes(); }
+      tout();
+      afficherOnglet(window.location.hash === "#commandes" ? "commandes" : "liens");
+    })();
+  </script>
+</body>
+</html>
