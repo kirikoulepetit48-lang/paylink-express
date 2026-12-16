@@ -26,7 +26,7 @@
       <h1 class="auth-titre">Vous êtes connecté</h1>
       <p class="auth-sous" id="deja-texte"></p>
       <div class="carte actions-colonne">
-        <a class="btn btn-primaire btn-plein" id="deja-continuer" href="creer-lien.html">Continuer</a>
+        <a class="btn btn-primaire btn-plein" id="deja-continuer" href="dashboard.html">Continuer</a>
         <button type="button" class="btn btn-contour btn-plein" id="deja-sortir">Changer de compte</button>
       </div>
     </section>
@@ -98,7 +98,7 @@
       var params = new URLSearchParams(window.location.search);
 
       /* Page d'arrivée après connexion : seulement un fichier .html de ce site */
-      var ACCUEIL_VENDEUR = "creer-lien.html";
+      var ACCUEIL_VENDEUR = "dashboard.html";
       var demande = params.get("retour") || "";
       var retour = /^[a-z0-9\-]+\.html(\?[^#\s]*)?$/i.test(demande) ? demande : ACCUEIL_VENDEUR;
 
