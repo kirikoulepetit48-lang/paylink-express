@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12204a">
+  <title>Paramètres - PayLink Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="vendeur.css?v=3">
+  <style>
+    .ligne-info { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px dashed var(--ligne); font-size: .94rem; }
+    .ligne-info:last-of-type { border-bottom: 0; }
+    .ligne-info span:first-child { color: var(--gris); flex: none; }
+    .ligne-info span:last-child { text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+    .lien-texte { color: var(--corail-fonce); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header class="app-entete">
+    <div class="app-barre">
+      <a class="logo" href="index.html" aria-label="PayLink Express, accueil">
+        <span class="logo-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span>PayLink</span>
+      </a>
+      <div class="app-droite">
+        <span class="app-nom" id="nom-boutique"></span>
+        <button type="button" class="btn btn-contour btn-petit" id="deconnexion">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <a href="dashboard.html" style="display:inline-block;margin-bottom:10px;font-size:.88rem;font-weight:700;color:var(--nuit)">Retour au tableau de bord</a>
+    <h1>Paramètres</h1>
+    <p class="page-sous">Ces informations sont affichées à vos clients et préremplies quand vous créez un lien.</p>
+
+    <form id="formulaire" novalidate style="margin-top:18px">
+      <div class="carte">
+        <h2>Ma boutique</h2>
+        <label class="champ" id="c-nom">
+          <span class="lib">Nom de la boutique</span>
+          <input type="text" id="nom" maxlength="60" autocomplete="organization" placeholder="Ex. Maison Wax &amp; Co">
+          <span class="aide">Vos clients voient « Vendu par » suivi de ce nom. Mettez un nom, pas un lien.</span>
+          <div class="message-erreur"></div>
+        </label>
+        <div class="champ" id="c-wa">
+          <span class="lib">Numéro WhatsApp par défaut</span>
+          <div class="ligne-whatsapp">
+            <select id="indicatif" aria-label="Indicatif du pays"></select>
+            <input type="tel" id="numero" inputmode="tel" autocomplete="tel-national" placeholder="Ex. 97 123 45 67" aria-label="Numéro WhatsApp">
+          </div>
+          <span class="aide">Proposé automatiquement pour vos prochains liens. Les liens déjà créés gardent leur numéro.</span>
+          <div class="message-erreur"></div>
+        </div>
+        <button type="submit" class="btn btn-primaire btn-plein" style="margin-top:18px">Enregistrer</button>
+      </div>
+    </form>
+
+    <div class="carte">
+      <h2>Mon compte</h2>
+      <div class="ligne-info"><span>Email</span><span id="email"></span></div>
+      <div class="ligne-info"><span>Plan</span><span id="plan"></span></div>
+      <div class="ligne-info"><span>Liens actifs</span><span id="actifs"></span></div>
+      <p class="note" id="note-plan"></p>
+    </div>
+
+    <p class="note">Mode démonstration : ces informations sont enregistrées sur ce téléphone. Le changement de mot de passe et la suppression du compte arriveront avec la connexion en ligne.</p>
+  </main>
+
+  <script src="app.js?v=3"></script>
+  <script>
+    (function () {
+      var P = PayLink, D = P.donnees, A = P.auth;
+      var utilisateur = A.exiger();
+      if (!utilisateur) { return; }
+
+      function $(id) { return document.getElementById(id); }
+      $("deconnexion").addEventListener("click", function () {
+        A.deconnecter();
+        window.location.href = "login.html";
+      });
+
+      /* ---------- Indicatifs ---------- */
+      var INDICATIFS = [
+        ["+243", "RDC"], ["+221", "Sénégal"], ["+225", "Côte d'Ivoire"], ["+237", "Cameroun"],
+        ["+242", "Congo-Brazzaville"], ["+223", "Mali"], ["+229", "Bénin"], ["+228", "Togo"],
+        ["+241", "Gabon"], ["+226", "Burkina Faso"], ["+224", "Guinée"], ["+257", "Burundi"],
+        ["+250", "Rwanda"], ["+33", "France"], ["+32", "Belgique"], ["+1", "Canada / États-Unis"]
+      ];
+      var selIndicatif = $("indicatif");
+      INDICATIFS.forEach(function (i) {
+        var o = document.createElement("option");
+        o.value = i[0]; o.textContent = i[0] + " " + i[1];
+        selIndicatif.appendChild(o);
+      });
+      function separerNumero(complet) {
+        var chiffres = String(complet || "").replace(/[^\d+]/g, "");
+        var meilleur = null;
+        INDICATIFS.forEach(function (i) {
+          if (chiffres.indexOf(i[0]) === 0 && (!meilleur || i[0].length > meilleur.length)) { meilleur = i[0]; }
+        });
+        if (!meilleur) { return { indicatif: "+243", numero: chiffres.replace(/\D/g, "") }; }
+        return { indicatif: meilleur, numero: chiffres.slice(meilleur.length) };
+      }
+
+      /* ---------- Affichage ---------- */
+      function afficher() {
+        var u = A.utilisateur();
+        $("nom-boutique").textContent = u.nom;
+        $("email").textContent = u.email;
+        var actifs = D.liensActifsDe(u.email);
+        if (u.plan === "pro") {
+          $("plan").textContent = "Pro";
+          $("actifs").textContent = String(actifs) + " (illimité)";
+          $("note-plan").textContent = "Vous avez des liens illimités, le reçu PDF automatique et les statistiques avancées.";
+        } else {
+          $("plan").textContent = "Gratuit";
+          $("actifs").textContent = actifs + " / " + D.limiteGratuit;
+          var note = $("note-plan");
+          note.textContent = "Le plan Gratuit permet " + D.limiteGratuit + " liens actifs. ";
+          var a = document.createElement("a");
+          a.className = "lien-texte";
+          a.href = "index.html#tarifs";
+          a.textContent = "Voir le plan Pro (9 $ par mois)";
+          note.appendChild(a);
+        }
+      }
+
+      var actuel = A.utilisateur();
+      $("nom").value = actuel.nom;
+      var wa = separerNumero(actuel.whatsapp);
+      selIndicatif.value = wa.indicatif;
+      $("numero").value = wa.numero;
+      afficher();
+
+      /* ---------- Validation et enregistrement ---------- */
+      function erreur(id, texte) {
+        var zone = $(id);
+        zone.classList.toggle("erreur", !!texte);
+        zone.querySelector(".message-erreur").textContent = texte || "";
+        return !texte;
+      }
+
+      $("formulaire").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nom = $("nom").value.trim();
+        var numero = $("numero").value.replace(/\D/g, "").replace(/^0+/, "");
+
+        var messageNom = "";
+        if (nom.length < 2) { messageNom = "Entrez le nom de votre boutique."; }
+        else if (/https?:|www\.|:\/\/|\.(com|app|net|org|io)\b/i.test(nom)) { messageNom = "Entrez un nom de boutique, pas une adresse de site."; }
+        var ok1 = erreur("c-nom", messageNom);
+        var ok2 = erreur("c-wa", (numero === "" || (numero.length >= 6 && numero.length <= 13)) ? "" : "Entrez un numéro WhatsApp valide.");
+        if (!(ok1 && ok2)) {
+          var premier = document.querySelector(".champ.erreur input");
+          if (premier) { premier.focus(); }
+          return;
+        }
+
+        A.majProfil({ nom: nom, whatsapp: numero ? selIndicatif.value + " " + numero : "" });
+        afficher();
+        P.toast("Paramètres enregistrés.");
+      });
+    })();
+  </script>
+</body>
+</html>
