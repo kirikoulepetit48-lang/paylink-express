@@ -23,6 +23,7 @@
     .lien-actions .rangee { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .lien-actions .btn { white-space: normal; line-height: 1.15; text-align: center; padding: 6px 8px; }
     .bandeau-plan a { color: var(--corail-fonce); font-weight: 700; }
+    a.app-nom { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -36,7 +37,7 @@
         <span>PayLink</span>
       </a>
       <div class="app-droite">
-        <span class="app-nom" id="nom-boutique"></span>
+        <a class="app-nom" id="nom-boutique" href="parametres.html" aria-label="Paramètres du compte"></a>
         <button type="button" class="btn btn-contour btn-petit" id="deconnexion">Déconnexion</button>
       </div>
     </div>
@@ -53,7 +54,7 @@
 
     <div class="segments onglets-tableau" role="tablist" aria-label="Sections du tableau de bord">
       <button type="button" role="tab" id="tab-liens" aria-selected="true">Mes liens</button>
-      <button type="button" role="tab" id="tab-commandes" aria-selected="false">Commandes reçues</button>
+      <button type="button" role="tab" id="tab-commandes" aria-selected="false">Commandes</button>
     </div>
 
     <section id="vue-liens">
@@ -61,6 +62,7 @@
     </section>
 
     <section id="vue-commandes" hidden>
+      <h2 style="font-size:1.15rem;margin-top:20px">Commandes reçues</h2>
       <div class="filtres" id="filtres" role="group" aria-label="Filtrer les commandes"></div>
       <div class="liste" id="liste-commandes"></div>
       <p class="note">Mode démonstration : les commandes passées depuis ce téléphone apparaissent ici. Avec la connexion en ligne, elles arriveront depuis tous les téléphones de vos clients.</p>
@@ -132,6 +134,10 @@
           a.href = "index.html#tarifs";
           plan.appendChild(a);
         }
+        plan.appendChild(document.createTextNode(" "));
+        var reglages = el("a", "", "Paramètres");
+        reglages.href = "parametres.html";
+        plan.appendChild(reglages);
       }
 
       /* ---------- Liens ---------- */
@@ -226,7 +232,7 @@
       function dessinerCommandes() {
         var toutes = D.commandesDe(utilisateur.email);
         var attente = toutes.filter(function (c) { return c.statut === "En attente"; }).length;
-        $("tab-commandes").textContent = "Commandes reçues (" + toutes.length + ")";
+        $("tab-commandes").textContent = "Commandes (" + toutes.length + ")";
 
         var filtres = $("filtres");
         filtres.innerHTML = "";
