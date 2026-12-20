@@ -70,20 +70,20 @@
       <p class="note" id="note-plan"></p>
     </div>
 
-    <p class="note">Mode démonstration : ces informations sont enregistrées sur ce téléphone. Le changement de mot de passe et la suppression du compte arriveront avec la connexion en ligne.</p>
+    <p class="note">Ces informations sont enregistrées en ligne. Le changement de mot de passe et la suppression du compte arriveront prochainement.</p>
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       var P = PayLink, D = P.donnees, A = P.auth;
-      var utilisateur = A.exiger();
+      A.exiger().then(function (utilisateur) {
       if (!utilisateur) { return; }
 
       function $(id) { return document.getElementById(id); }
       $("deconnexion").addEventListener("click", function () {
-        A.deconnecter();
-        window.location.href = "login.html";
+        A.deconnecter().then(function () { window.location.href = "login.html"; });
       });
 
       /* ---------- Indicatifs ---------- */
@@ -163,9 +163,17 @@
           return;
         }
 
-        A.majProfil({ nom: nom, whatsapp: numero ? selIndicatif.value + " " + numero : "" });
-        afficher();
-        P.toast("Paramètres enregistrés.");
+        var bouton = document.querySelector("#formulaire button[type=submit]");
+        bouton.disabled = true;
+        A.majProfil({ nom: nom, whatsapp: numero ? selIndicatif.value + " " + numero : "" }).then(function () {
+          bouton.disabled = false;
+          afficher();
+          P.toast("Paramètres enregistrés.");
+        }, function (err) {
+          bouton.disabled = false;
+          P.toast(err.message);
+        });
+      });
       });
     })();
   </script>
