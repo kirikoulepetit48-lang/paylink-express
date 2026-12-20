@@ -140,18 +140,18 @@
     </section>
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       var P = PayLink, D = P.donnees, A = P.auth;
-      var utilisateur = A.exiger();
+      A.exiger().then(function (utilisateur) {
       if (!utilisateur) { return; }
 
       function $(id) { return document.getElementById(id); }
       $("nom-boutique").textContent = utilisateur.nom;
       $("deconnexion").addEventListener("click", function () {
-        A.deconnecter();
-        window.location.href = "login.html";
+        A.deconnecter().then(function () { window.location.href = "login.html"; });
       });
 
       /* ---------- Indicatifs ---------- */
@@ -180,7 +180,7 @@
       /* ---------- Création ou modification ---------- */
       var idModif = new URLSearchParams(window.location.search).get("id");
       var existant = idModif ? D.lien(idModif) : null;
-      if (idModif && (!existant || existant.proprietaire !== utilisateur.email)) {
+      if (idModif && !existant) {
         $("titre-page").textContent = "Lien introuvable";
         $("sous-page").textContent = "Ce lien n'existe pas ou ne vous appartient pas.";
         $("formulaire").hidden = true;
@@ -296,14 +296,18 @@
         lien.whatsapp = v.whatsapp; lien.paiements = v.paiements; lien.image = imageData;
         if (!lien.teinte) { lien.teinte = teintePour(v.titre); }
 
-        var enregistre = D.enregistrerLien(lien, utilisateur.email);
-        var relu = D.lien(enregistre.id);
-        if (!relu || relu.image !== (imageData || null)) {
-          P.toast("La mémoire du téléphone est pleine. Essayez avec une photo plus petite.");
-          return;
-        }
-        A.majProfil({ whatsapp: v.whatsapp });
-        montrerSucces(enregistre);
+        var bouton = $("envoyer");
+        var texteBouton = bouton.textContent;
+        bouton.disabled = true;
+        bouton.textContent = "Enregistrement…";
+        D.enregistrerLien(lien).then(function (enregistre) {
+          A.majProfil({ whatsapp: v.whatsapp }).then(function () {}, function () {});
+          montrerSucces(enregistre);
+        }, function (err) {
+          bouton.disabled = false;
+          bouton.textContent = texteBouton;
+          P.toast(err.message);
+        });
       });
 
       function montrerSucces(lien) {
@@ -319,6 +323,7 @@
         $("copier").onclick = function () { P.copierLien(lien.id); };
         window.scrollTo(0, 0);
       }
+      });
     })();
   </script>
 </body>
