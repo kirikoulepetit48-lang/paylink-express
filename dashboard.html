@@ -45,6 +45,7 @@
 
   <main class="page">
     <h1>Tableau de bord</h1>
+    <p class="chargement-page" id="chargement">Chargement de vos données…</p>
     <p class="page-sous" id="sous-titre"></p>
 
     <div class="stats" id="stats"></div>
@@ -65,16 +66,19 @@
       <h2 style="font-size:1.15rem;margin-top:20px">Commandes reçues</h2>
       <div class="filtres" id="filtres" role="group" aria-label="Filtrer les commandes"></div>
       <div class="liste" id="liste-commandes"></div>
-      <p class="note">Mode démonstration : les commandes passées depuis ce téléphone apparaissent ici. Avec la connexion en ligne, elles arriveront depuis tous les téléphones de vos clients.</p>
+      <p class="note">Les commandes de vos clients arrivent ici dès qu'ils valident leur panier. Rechargez la page pour voir les nouvelles.</p>
     </section>
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       var P = PayLink, D = P.donnees, A = P.auth;
-      var utilisateur = A.exiger();
+      A.exiger().then(function (utilisateur) {
       if (!utilisateur) { return; }
+      var attente = document.getElementById("chargement");
+      if (attente) { attente.hidden = true; }
 
       function $(id) { return document.getElementById(id); }
       function el(tag, classe, texte) {
@@ -87,8 +91,7 @@
 
       $("nom-boutique").textContent = utilisateur.nom;
       $("deconnexion").addEventListener("click", function () {
-        A.deconnecter();
-        window.location.href = "login.html";
+        A.deconnecter().then(function () { window.location.href = "login.html"; });
       });
 
       var filtreActif = "Toutes";
@@ -199,9 +202,10 @@
               P.toast("Limite du plan Gratuit atteinte : " + D.limiteGratuit + " liens actifs.");
               return;
             }
-            D.basculerActif(l.id);
-            P.toast(l.actif ? "Lien mis en pause." : "Lien réactivé.");
-            tout();
+            D.basculerActif(l.id).then(function (maj) {
+              P.toast(maj.actif ? "Lien réactivé." : "Lien mis en pause.");
+              tout();
+            }, function (err) { P.toast(err.message); });
           });
           rangee.appendChild(pause);
 
@@ -214,9 +218,10 @@
               ok: "Supprimer"
             }).then(function (oui) {
               if (!oui) { return; }
-              D.supprimerLien(l.id);
-              P.toast("Lien supprimé.");
-              tout();
+              D.supprimerLien(l.id).then(function () {
+                P.toast("Lien supprimé.");
+                tout();
+              }, function (err) { P.toast(err.message); });
             });
           });
           rangee.appendChild(suppr);
@@ -285,9 +290,10 @@
             select.appendChild(o);
           });
           select.addEventListener("change", function () {
-            D.changerStatut(c.id, select.value);
-            P.toast("Statut mis à jour : " + select.value + ".");
-            tout();
+            D.changerStatut(c.id, select.value).then(function () {
+              P.toast("Statut mis à jour : " + select.value + ".");
+              tout();
+            }, function (err) { P.toast(err.message); tout(); });
           });
           actions.appendChild(select);
 
@@ -317,6 +323,7 @@
       function tout() { dessinerStats(); dessinerLiens(); dessinerCommandes(); }
       tout();
       afficherOnglet(window.location.hash === "#commandes" ? "commandes" : "liens");
+      });
     })();
   </script>
 </body>
