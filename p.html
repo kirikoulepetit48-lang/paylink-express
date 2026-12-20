@@ -79,11 +79,6 @@
     .vide { padding: 36px 20px 0; }
     .vide h1 { font-size: 1.5rem; font-weight: 800; }
     .vide p { margin-top: 10px; color: var(--gris); }
-    .choix { margin-top: 20px; display: grid; gap: 10px; }
-    .choix a { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 12px; background: var(--blanc); border: 1px solid var(--ligne); border-radius: 16px; text-decoration: none; }
-    .choix .mini { width: 56px; height: 56px; border-radius: 12px; }
-    .choix strong { display: block; color: var(--nuit); }
-    .choix small { color: var(--gris); }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -100,12 +95,10 @@
       <span class="mini-note">Commande en 1 minute</span>
     </header>
 
-    <!-- Aucun produit choisi : liste de démonstration -->
-    <section id="vue-choix" hidden>
+    <!-- Chargement -->
+    <section id="vue-chargement">
       <div class="vide">
-        <h1>Choisissez un produit de démonstration</h1>
-        <p>Cette page s'ouvre normalement avec le lien d'un vendeur. Pour tester, choisissez un produit :</p>
-        <div class="choix" id="liste-choix"></div>
+        <p class="chargement-page" style="padding:40px 0">Chargement du produit…</p>
       </div>
     </section>
 
@@ -194,17 +187,18 @@
     </section>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       var D = PayLink.donnees;
       var id = new URLSearchParams(window.location.search).get("id");
-      var lien = id ? D.lien(id) : null;
       var qte = 1;
+      var lien = null;
 
       function $(x) { return document.getElementById(x); }
       function montrer(vue) {
-        ["vue-choix", "vue-absent", "vue-produit", "vue-recu"].forEach(function (v) { $(v).hidden = (v !== vue); });
+        ["vue-chargement", "vue-absent", "vue-produit", "vue-recu"].forEach(function (v) { $(v).hidden = (v !== vue); });
         document.body.style.paddingBottom = (vue === "vue-produit") ? "110px" : "40px";
         window.scrollTo(0, 0);
       }
@@ -214,107 +208,108 @@
         if (texte !== undefined) { e.textContent = texte; }
         return e;
       }
-
-      /* ---------- Aucun produit choisi : liste de démonstration ---------- */
-      if (!id) {
-        var zone = $("liste-choix");
-        D.liens().filter(function (l) { return l.actif; }).forEach(function (l) {
-          var a = el("a");
-          a.href = "p.html?id=" + encodeURIComponent(l.id);
-          var mini = el("div", "mini");
-          mini.style.background = PayLink.visuel(l);
-          var t = el("div");
-          t.appendChild(el("strong", "", l.titre));
-          t.appendChild(el("small", "", PayLink.prix(l.prix, l.devise)));
-          a.appendChild(mini); a.appendChild(t);
-          zone.appendChild(a);
-        });
-        montrer("vue-choix");
-        return;
-      }
-
-      /* ---------- Produit introuvable ou en pause ---------- */
-      if (!lien || !lien.actif) {
-        if (lien && !lien.actif) {
-          $("absent-titre").textContent = "Vente en pause";
-          $("absent-texte").textContent = "Le vendeur a mis ce produit en pause pour le moment. Revenez plus tard ou contactez-le directement.";
-        }
+      function absent(titre, texte) {
+        $("absent-titre").textContent = titre;
+        $("absent-texte").textContent = texte;
         montrer("vue-absent");
+      }
+
+      /* ---------- Chargement du produit ---------- */
+      if (!id) {
+        absent("Lien incomplet", "Ce lien est incomplet. Demandez au vendeur de vous le renvoyer.");
         return;
       }
+      montrer("vue-chargement");
+      D.lienPublic(id).then(function (l) {
+        if (!l) { absent("Produit introuvable", "Le lien est peut-être incorrect. Contactez directement le vendeur pour plus d'informations."); return; }
+        if (!l.actif) { absent("Vente en pause", "Le vendeur a mis ce produit en pause pour le moment. Revenez plus tard ou contactez-le directement."); return; }
+        lien = l;
+        demarrer();
+      }, function (err) { absent("Connexion impossible", err.message); });
 
-      /* ---------- Fiche produit ---------- */
-      document.title = lien.titre + " - Commander";
-      $("photo").style.background = PayLink.visuel(lien);
-      $("photo").setAttribute("aria-label", "Photo : " + lien.titre);
-      $("titre").textContent = lien.titre;
-      $("prix").textContent = PayLink.prix(lien.prix, lien.devise);
-      $("description").textContent = lien.description;
-      $("vendeur").textContent = "Vendu par " + D.nomVendeur(lien);
+      function demarrer() {
+        /* ---------- Fiche produit ---------- */
+        document.title = lien.titre + " - Commander";
+        $("photo").style.background = PayLink.visuel(lien);
+        $("photo").setAttribute("aria-label", "Photo : " + lien.titre);
+        $("titre").textContent = lien.titre;
+        $("prix").textContent = PayLink.prix(lien.prix, lien.devise);
+        $("description").textContent = lien.description;
+        $("vendeur").textContent = "Vendu par " + D.nomVendeur(lien);
 
-      /* Une vue par visite (pas à chaque rechargement) */
-      try {
-        if (!sessionStorage.getItem("paylink_vu_" + lien.id)) {
-          sessionStorage.setItem("paylink_vu_" + lien.id, "1");
-          D.compterVue(lien.id);
-        }
-      } catch (e) { /* sans importance */ }
+        /* Une vue par visite (pas à chaque rechargement) */
+        try {
+          if (!sessionStorage.getItem("paylink_vu_" + lien.id)) {
+            sessionStorage.setItem("paylink_vu_" + lien.id, "1");
+            D.compterVue(lien.id);
+          }
+        } catch (e) { /* sans importance */ }
 
-      /* Moyens de paiement acceptés par le vendeur */
-      var zonePaiements = $("paiements");
-      lien.paiements.forEach(function (m, i) {
-        var label = el("label", "moyen");
-        var radio = document.createElement("input");
-        radio.type = "radio"; radio.name = "paiement"; radio.value = m;
-        if (i === 0) { radio.checked = true; }
-        label.appendChild(radio);
-        label.appendChild(el("span", "", m));
-        zonePaiements.appendChild(label);
-      });
-
-      function majTotal() {
-        $("quantite").textContent = qte;
-        $("total").textContent = PayLink.prix(lien.prix * qte, lien.devise);
-      }
-      $("moins").addEventListener("click", function () { if (qte > 1) { qte--; majTotal(); } });
-      $("plus").addEventListener("click", function () { if (qte < 20) { qte++; majTotal(); } });
-      majTotal();
-
-      /* ---------- Validation ---------- */
-      function erreur(champ, message) {
-        var zone = $(champ);
-        zone.classList.toggle("erreur", !!message);
-        zone.querySelector(".message-erreur").textContent = message || "";
-        return !message;
-      }
-      function valider() {
-        var nom = $("nom").value.trim();
-        var tel = $("tel").value.trim();
-        var adresse = $("adresse").value.trim();
-        var chiffres = tel.replace(/\D/g, "");
-        var ok1 = erreur("champ-nom", nom.length < 2 ? "Entrez votre nom complet." : "");
-        var ok2 = erreur("champ-tel", chiffres.length < 8 ? "Entrez un numéro valide, avec l'indicatif si possible." : "");
-        var ok3 = erreur("champ-adresse", adresse.length < 3 ? "Indiquez votre ville ou votre adresse." : "");
-        if (!(ok1 && ok2 && ok3)) {
-          var premier = document.querySelector(".champ.erreur input");
-          if (premier) { premier.focus(); }
-          return null;
-        }
-        return { nom: nom, telephone: tel, adresse: adresse };
-      }
-
-      /* ---------- Commande ---------- */
-      $("formulaire").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var client = valider();
-        if (!client) { return; }
-        var choix = document.querySelector('input[name="paiement"]:checked');
-        var commande = D.ajouterCommande({
-          lienId: lien.id, quantite: qte, client: client,
-          paiement: choix ? choix.value : lien.paiements[0]
+        /* Moyens de paiement acceptés par le vendeur */
+        var zonePaiements = $("paiements");
+        lien.paiements.forEach(function (m, i) {
+          var label = el("label", "moyen");
+          var radio = document.createElement("input");
+          radio.type = "radio"; radio.name = "paiement"; radio.value = m;
+          if (i === 0) { radio.checked = true; }
+          label.appendChild(radio);
+          label.appendChild(el("span", "", m));
+          zonePaiements.appendChild(label);
         });
-        afficherRecu(commande);
-      });
+
+        function majTotal() {
+          $("quantite").textContent = qte;
+          $("total").textContent = PayLink.prix(lien.prix * qte, lien.devise);
+        }
+        $("moins").addEventListener("click", function () { if (qte > 1) { qte--; majTotal(); } });
+        $("plus").addEventListener("click", function () { if (qte < 20) { qte++; majTotal(); } });
+        majTotal();
+
+        /* ---------- Validation ---------- */
+        function erreur(champ, message) {
+          var zone = $(champ);
+          zone.classList.toggle("erreur", !!message);
+          zone.querySelector(".message-erreur").textContent = message || "";
+          return !message;
+        }
+        function valider() {
+          var nom = $("nom").value.trim();
+          var tel = $("tel").value.trim();
+          var adresse = $("adresse").value.trim();
+          var chiffres = tel.replace(/\D/g, "");
+          var ok1 = erreur("champ-nom", nom.length < 2 ? "Entrez votre nom complet." : "");
+          var ok2 = erreur("champ-tel", chiffres.length < 8 ? "Entrez un numéro valide, avec l'indicatif si possible." : "");
+          var ok3 = erreur("champ-adresse", adresse.length < 3 ? "Indiquez votre ville ou votre adresse." : "");
+          if (!(ok1 && ok2 && ok3)) {
+            var premier = document.querySelector(".champ.erreur input");
+            if (premier) { premier.focus(); }
+            return null;
+          }
+          return { nom: nom, telephone: tel, adresse: adresse };
+        }
+
+        /* ---------- Commande ---------- */
+        $("formulaire").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var client = valider();
+          if (!client) { return; }
+          var choix = document.querySelector('input[name="paiement"]:checked');
+          var bouton = $("commander");
+          var texteBouton = bouton.textContent;
+          bouton.disabled = true;
+          bouton.textContent = "Envoi en cours…";
+          D.passerCommande({
+            lienId: lien.id, quantite: qte, client: client,
+            paiement: choix ? choix.value : lien.paiements[0]
+          }).then(afficherRecu, function (err) {
+            bouton.disabled = false;
+            bouton.textContent = texteBouton;
+            PayLink.toast(err.message);
+          });
+        });
+
+        montrer("vue-produit");
+      }
 
       function messageWhatsApp(c) {
         return [
@@ -363,8 +358,6 @@
         $("nouvelle").href = "p.html?id=" + encodeURIComponent(lien.id);
         montrer("vue-recu");
       }
-
-      montrer("vue-produit");
     })();
   </script>
 </body>
