@@ -84,17 +84,19 @@
         </form>
 
         <p class="sep">ou</p>
-        <button type="button" class="btn btn-contour btn-plein" id="btn-demo" style="margin-top:12px;white-space:normal;line-height:1.25;padding:12px 18px">Essayer avec le compte de démonstration</button>
+        <a class="btn btn-contour btn-plein" href="p.html?id=pagne-wax-premium" style="margin-top:12px">Voir un exemple de page client</a>
       </div>
 
-      <p class="note">Mode démonstration : votre compte est enregistré sur ce téléphone uniquement. La connexion en ligne, utilisable depuis plusieurs appareils, arrive dans une prochaine étape.</p>
+      <p class="note">Vos données sont enregistrées en ligne de façon sécurisée : vous retrouvez vos liens depuis n'importe quel téléphone. Gardez bien votre mot de passe : la récupération par email arrivera bientôt.</p>
     </section>
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       var P = PayLink, A = P.auth;
+      A.pret().then(function () {
       var params = new URLSearchParams(window.location.search);
 
       /* Page d'arrivée après connexion : seulement un fichier .html de ce site */
@@ -112,8 +114,7 @@
         $("deja-texte").textContent = "Compte : " + actuel.nom + " (" + actuel.email + ")";
         $("deja-continuer").href = retour;
         $("deja-sortir").addEventListener("click", function () {
-          A.deconnecter();
-          window.location.reload();
+          A.deconnecter().then(function () { window.location.reload(); });
         });
         return;
       }
@@ -209,15 +210,6 @@
           message(err.message);
         });
       });
-
-      /* ---------- Compte de démonstration ---------- */
-      $("btn-demo").addEventListener("click", function () {
-        var bouton = $("btn-demo");
-        occupe(bouton, "Connexion…", true);
-        A.connecter(A.DEMO_EMAIL, A.DEMO_MDP).then(reussi, function (err) {
-          occupe(bouton, "", false);
-          message(err.message);
-        });
       });
     })();
   </script>
