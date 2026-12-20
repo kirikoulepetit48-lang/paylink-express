@@ -1,10 +1,18 @@
-/* PayLink Express - app.js (étape 4 : comptes, données, images, fenêtres)
-   Mode démonstration : les données sont gardées dans le téléphone (localStorage).
-   Elles seront remplacées par Supabase plus tard, sans changer les pages. */
+/* PayLink Express - app.js (étape 6 : Supabase)
+   Comptes, liens, commandes et photos sont enregistrés en ligne.
+   Les pages vendeur chargent d'abord la bibliothèque supabase-js (voir les balises <script>). */
 (function () {
   "use strict";
 
-  /* ---------- Style des éléments communs (fenêtre de confirmation) ---------- */
+  /* Ces deux valeurs sont publiques par conception : la sécurité est assurée
+     par les règles d'accès (RLS) de la base de données, pas par le secret de la clé. */
+  var SUPABASE_URL = "https://vhtcsjpxwbpbwhwsndrx.supabase.co";
+  var SUPABASE_CLE = "sb_publishable_9fq7DiMS0YB0YgZ0WgBp6w_v17TNxHV";
+  var BUCKET = "produits";
+  var LIMITE_GRATUIT = 3;
+  var STATUTS = ["En attente", "Payé", "Livré"];
+
+  /* ---------- Style des éléments communs ---------- */
   var style = document.createElement("style");
   style.textContent =
     ".modale-fond{position:fixed;inset:0;z-index:100;background:rgba(18,32,74,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}" +
@@ -12,7 +20,8 @@
     ".modale{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:24px 22px 20px;box-shadow:0 30px 60px -20px rgba(18,32,74,.5)}" +
     ".modale h2{font-size:1.25rem;font-weight:800}" +
     ".modale p{margin-top:8px;color:#59627f}" +
-    ".modale-actions{margin-top:20px;display:grid;gap:10px}";
+    ".modale-actions{margin-top:20px;display:grid;gap:10px}" +
+    ".chargement-page{padding:60px 20px;text-align:center;color:#59627f;font-weight:600}";
   document.head.appendChild(style);
 
   /* ---------- Notifications (toast) ---------- */
@@ -35,7 +44,7 @@
     minuteur = setTimeout(function () {
       courant.classList.add("sortie");
       retrait = setTimeout(function () { courant.remove(); courant = null; }, 300);
-    }, 2400);
+    }, 3200);
   }
 
   /* ---------- Fenêtre de confirmation (remplace confirm()) ---------- */
@@ -68,6 +77,24 @@
     });
   }
 
+  /* ---------- Écran d'erreur bloquante (réseau coupé) ---------- */
+  function bloquer(message) {
+    var fond = document.createElement("div");
+    fond.className = "modale-fond";
+    var boite = document.createElement("div");
+    boite.className = "modale";
+    var h = document.createElement("h2"); h.textContent = "Connexion impossible";
+    var p = document.createElement("p"); p.textContent = message;
+    var actions = document.createElement("div"); actions.className = "modale-actions";
+    var ok = document.createElement("button");
+    ok.type = "button"; ok.className = "btn btn-primaire"; ok.textContent = "Réessayer";
+    ok.addEventListener("click", function () { window.location.reload(); });
+    actions.appendChild(ok);
+    boite.appendChild(h); boite.appendChild(p); boite.appendChild(actions);
+    fond.appendChild(boite);
+    document.body.appendChild(fond);
+  }
+
   /* ---------- Prix avec devise ---------- */
   var SYMBOLES = { USD: "$", EUR: "€", CDF: "FC", XOF: "FCFA" };
   function prix(montant, devise) {
@@ -91,7 +118,7 @@
     });
   }
 
-  /* ---------- Photo : redimensionnement avant enregistrement ---------- */
+  /* ---------- Photo : redimensionnement avant envoi ---------- */
   function redimensionnerImage(fichier, maxCote) {
     maxCote = maxCote || 900;
     return new Promise(function (ok, ko) {
@@ -124,305 +151,360 @@
   });
 
   /* =========================================================
-     STOCKAGE (mode démonstration)
+     CONNEXION À SUPABASE
      ========================================================= */
-  var CLES = {
-    liens: "paylink_v2_liens", commandes: "paylink_v2_commandes",
-    users: "paylink_v2_users", session: "paylink_v2_session"
-  };
-  var STATUTS = ["En attente", "Payé", "Livré"];
-  var DEMO_EMAIL = "demo@paylink.exemple";
-  var DEMO_MDP = "demo1234";
-  var LIMITE_GRATUIT = 3;
-  var memoire = {};
-
-  function lire(cle) {
-    try { var v = window.localStorage.getItem(cle); if (v) { return JSON.parse(v); } } catch (e) { /* indisponible */ }
-    return memoire[cle] || null;
-  }
-  function ecrire(cle, valeur) {
-    memoire[cle] = valeur;
-    try { window.localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* mémoire seulement */ }
-  }
-  function effacer(cle) {
-    delete memoire[cle];
-    try { window.localStorage.removeItem(cle); } catch (e) { /* rien */ }
-  }
-  function ilYa(jours, heures) {
-    return new Date(Date.now() - ((jours * 24) + (heures || 0)) * 3600000).toISOString();
-  }
-
-  /* ---------- Données de démonstration ---------- */
-  function graine() {
-    var wa = "+221700000000";
-    var P = DEMO_EMAIL;
-    var liens = [
-      { id: "pagne-wax-premium", titre: "Pagne Wax Premium, 6 yards",
-        description: "Coton 100 %, motifs wax éclatants. Livraison sous 48 h.",
-        prix: 28, devise: "USD", whatsapp: wa,
-        paiements: ["Orange Money", "Airtel Money", "M-Pesa", "Paiement à la livraison"],
-        image: "img/pagne-wax.svg", teinte: ["#1f6f8b", "#f2b632"], vues: 842, actif: true, cree: ilYa(40), proprietaire: P },
-      { id: "ecouteurs-bluetooth-pro", titre: "Écouteurs Bluetooth Pro",
-        description: "Son clair, 24 h d'autonomie avec le boîtier de charge. Garantie 6 mois.",
-        prix: 12500, devise: "XOF", whatsapp: wa,
-        paiements: ["Wave", "Orange Money", "Carte bancaire", "Paiement à la livraison"],
-        image: "img/ecouteurs.svg", teinte: ["#12204a", "#5b7cfa"], vues: 615, actif: true, cree: ilYa(32), proprietaire: P },
-      { id: "pack-bissap-artisanal", titre: "Pack de 6 jus de bissap artisanal",
-        description: "Fait maison, sans conservateur. Bouteilles de 33 cl, à servir bien frais.",
-        prix: 12, devise: "EUR", whatsapp: wa,
-        paiements: ["Carte bancaire", "Orange Money", "Wave"],
-        image: "img/bissap.svg", teinte: ["#8e1b3a", "#e8566f"], vues: 390, actif: true, cree: ilYa(25), proprietaire: P },
-      { id: "sac-cuir-elegance", titre: "Sac à main en cuir Élégance",
-        description: "Cuir véritable, fermeture zippée, deux compartiments. Existe en marron et noir.",
-        prix: 45, devise: "USD", whatsapp: wa,
-        paiements: ["M-Pesa", "Airtel Money", "Carte bancaire", "Paiement à la livraison"],
-        image: "img/sac-cuir.svg", teinte: ["#6b3f1d", "#c98b4e"], vues: 521, actif: true, cree: ilYa(18), proprietaire: P },
-      { id: "beurre-karite-bio", titre: "Beurre de karité bio, 250 g",
-        description: "Pur et non raffiné, idéal pour la peau et les cheveux.",
-        prix: 5500, devise: "XOF", whatsapp: wa,
-        paiements: ["Wave", "Orange Money", "Paiement à la livraison"],
-        image: "img/karite.svg", teinte: ["#d9b44a", "#f4e3a6"], vues: 268, actif: true, cree: ilYa(10), proprietaire: P },
-      { id: "coque-renforcee", titre: "Coque de téléphone renforcée",
-        description: "Résiste aux chutes, bords surélevés pour protéger l'écran.",
-        prix: 25000, devise: "CDF", whatsapp: wa,
-        paiements: ["M-Pesa", "Airtel Money", "Orange Money"],
-        image: "img/coque.svg", teinte: ["#178a5c", "#6fd3a5"], vues: 143, actif: false, cree: ilYa(6), proprietaire: P }
-    ];
-    var brut = [
-      [0, "Awa Diop", "+221 77 412 08 33", "Dakar, Médina, rue 11", 2, "Orange Money", "Livré", 12, 0],
-      [0, "Grâce Mbuyi", "+243 81 220 45 19", "Kinshasa, Gombe, avenue de la Paix 14", 1, "M-Pesa", "Payé", 3, 4],
-      [1, "Koffi Yao", "+225 07 58 21 40 66", "Abidjan, Cocody, Riviera 2", 1, "Wave", "Livré", 9, 0],
-      [1, "Moussa Traoré", "+225 05 44 90 12 38", "Abidjan, Yopougon, Siporex", 2, "Orange Money", "Payé", 2, 3],
-      [1, "Ibrahima Sow", "+221 76 305 77 21", "Dakar, Parcelles Assainies, unité 15", 1, "Paiement à la livraison", "En attente", 0, 2],
-      [2, "Fatou Ndiaye", "+221 78 640 19 05", "Dakar, Mermoz, villa 8", 3, "Carte bancaire", "Livré", 15, 0],
-      [2, "Jean-Marc N'Guessan", "+225 01 72 33 08 51", "Abidjan, Marcory, zone 4", 2, "Wave", "Payé", 5, 6],
-      [3, "Patrick Kasongo", "+243 99 804 12 70", "Kinshasa, Limete, 7e rue", 1, "Airtel Money", "Livré", 14, 0],
-      [3, "Nadège Bokoko", "+243 82 115 63 94", "Kinshasa, Ngaliema, Mont-Fleury", 1, "Carte bancaire", "En attente", 1, 5],
-      [3, "Aminata Koné", "+225 07 11 68 25 90", "Abidjan, Plateau, avenue Franchet", 1, "Paiement à la livraison", "Payé", 6, 0],
-      [4, "Mariama Diallo", "+221 70 928 46 12", "Dakar, Ouakam, rue OK 12", 4, "Wave", "Livré", 8, 0],
-      [4, "Yves Kouadio", "+225 05 83 17 64 20", "Abidjan, Bingerville, cité des Cadres", 2, "Orange Money", "En attente", 0, 1],
-      [5, "Dieudonné Tshibola", "+243 81 477 02 36", "Kinshasa, Lemba, avenue Kimwenza", 3, "M-Pesa", "Payé", 4, 0],
-      [5, "Sarah Mutombo", "+243 97 360 85 41", "Kinshasa, Bandalungwa, rue Kasa-Vubu", 1, "Airtel Money", "Livré", 11, 0]
-    ];
-    var commandes = brut.map(function (b, i) {
-      var l = liens[b[0]];
-      return {
-        id: "CMD-" + (1001 + i), lienId: l.id, proprietaire: P, produit: l.titre,
-        prixUnitaire: l.prix, devise: l.devise, quantite: b[4], total: l.prix * b[4],
-        client: { nom: b[1], telephone: b[2], adresse: b[3] },
-        paiement: b[5], statut: b[6], date: ilYa(b[7], b[8])
-      };
-    });
-    commandes.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var users = [{
-      email: DEMO_EMAIL, nom: "Boutique Démo", sel: "demo",
-      hash: "0b4f60fc2fb69e00815522964df99036745829406a6c5a9ae198719e65595159",
-      plan: "pro", whatsapp: wa, cree: ilYa(45)
-    }];
-    return { liens: liens, commandes: commandes, users: users };
-  }
-
-  function assurer() {
-    if (!lire(CLES.liens) || !lire(CLES.commandes) || !lire(CLES.users)) {
-      var g = graine();
-      ecrire(CLES.users, g.users);
-      ecrire(CLES.liens, g.liens);
-      ecrire(CLES.commandes, g.commandes);
+  var client = null;
+  function sb() {
+    if (!client) {
+      if (!window.supabase || !window.supabase.createClient) {
+        throw new Error("Service indisponible. Vérifiez votre connexion et rechargez la page.");
+      }
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      });
     }
+    return client;
+  }
+
+  /* Traduit les erreurs techniques en messages clairs */
+  function erreur(e) {
+    if (e && e.fr) { return e; }
+    var m = String((e && e.message) || e || "");
+    var t = m.toLowerCase();
+    var code = e && (e.code || e.error_code);
+    var fr;
+    if (/invalid login credentials/.test(t)) { fr = "Email ou mot de passe incorrect."; }
+    else if (/already registered|already been registered|user_already_exists/.test(t + " " + code)) { fr = "Un compte existe déjà avec cet email. Connectez-vous."; }
+    else if (/rate limit|too many|over_email_send_rate_limit/.test(t + " " + code)) { fr = "Trop de tentatives. Réessayez dans quelques minutes."; }
+    else if (/failed to fetch|networkerror|load failed|network request failed|service indisponible/.test(t)) { fr = "Connexion impossible. Vérifiez votre réseau et réessayez."; }
+    else if (/password should be at least|weak_password/.test(t + " " + code)) { fr = "Le mot de passe doit avoir au moins 6 caractères."; }
+    else if (/email not confirmed/.test(t)) { fr = "Confirmez d'abord votre adresse email avec le lien reçu."; }
+    else if (/signups not allowed|signup_disabled/.test(t + " " + code)) { fr = "Les inscriptions sont fermées pour le moment."; }
+    else if (code === "P0001") { fr = m; }
+    else if (code === "23514") { fr = "Certaines informations sont invalides. Vérifiez le formulaire."; }
+    else if (code === "42501") { fr = "Action non autorisée."; }
+    else { fr = "Une erreur est survenue. Réessayez dans un instant."; if (window.console) { console.error(e); } }
+    var err = new Error(fr);
+    err.fr = true;
+    return err;
+  }
+  function verifier(res) {
+    if (res && res.error) { throw erreur(res.error); }
+    return res;
+  }
+
+  /* =========================================================
+     ÉTAT EN MÉMOIRE (rempli depuis Supabase)
+     ========================================================= */
+  var etat = { user: null, liens: [], commandes: [], erreur: null };
+
+  function versLien(r) {
+    return {
+      id: r.id, proprietaire: r.proprietaire, vendeur_nom: r.vendeur_nom || "",
+      titre: r.titre, description: r.description || "", prix: Number(r.prix), devise: r.devise,
+      whatsapp: r.whatsapp, paiements: r.paiements || [], image: r.image || null,
+      teinte: r.teinte || null, vues: r.vues || 0, actif: !!r.actif, cree: r.cree
+    };
+  }
+  function versCommande(r) {
+    return {
+      id: r.id || ("CMD-" + r.numero), numero: r.numero, lienId: r.lien_id !== undefined ? r.lien_id : r.lienId,
+      produit: r.produit, prixUnitaire: Number(r.prix_unitaire !== undefined ? r.prix_unitaire : r.prixUnitaire),
+      devise: r.devise, quantite: r.quantite, total: Number(r.total),
+      client: r.client || { nom: r.client_nom, telephone: r.client_telephone, adresse: r.client_adresse },
+      paiement: r.paiement, statut: r.statut, date: r.cree || r.date
+    };
+  }
+  function versUtilisateur(authUser, profil) {
+    return {
+      id: authUser.id, email: authUser.email, nom: profil.nom, plan: profil.plan,
+      whatsapp: profil.whatsapp || "", cree: profil.created_at
+    };
+  }
+
+  function chargerTout(authUser) {
+    return Promise.all([
+      sb().from("profiles").select("nom, whatsapp, plan, created_at").eq("id", authUser.id).single(),
+      sb().from("liens").select("*").order("cree", { ascending: false }),
+      sb().from("commandes").select("*").order("cree", { ascending: false }).limit(500)
+    ]).then(function (r) {
+      verifier(r[0]); verifier(r[1]); verifier(r[2]);
+      etat.user = versUtilisateur(authUser, r[0].data);
+      etat.liens = r[1].data.map(versLien);
+      etat.commandes = r[2].data.map(versCommande);
+      etat.erreur = null;
+      return etat.user;
+    });
+  }
+
+  var promessePret = null;
+  function pret() {
+    if (!promessePret) {
+      if (!window.supabase) {
+        promessePret = Promise.resolve();
+      } else {
+        promessePret = sb().auth.getSession().then(function (r) {
+          var session = r && r.data && r.data.session;
+          if (!session) { etat.user = null; return; }
+          return chargerTout(session.user).catch(function (e) {
+            etat.erreur = erreur(e).message;
+          });
+        }, function () { etat.user = null; });
+      }
+    }
+    return promessePret;
   }
 
   function slug(texte) {
     return String(texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "produit";
   }
+  function normaliserEmail(e) { return String(e || "").trim().toLowerCase(); }
 
   /* =========================================================
-     COMPTES (mode démonstration)
+     COMPTES
      ========================================================= */
-  function empreinte(texte) {
-    var octets = new TextEncoder().encode(texte);
-    return window.crypto.subtle.digest("SHA-256", octets).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
-    });
-  }
-  function normaliserEmail(e) { return String(e || "").trim().toLowerCase(); }
-  function sansSecret(u) {
-    if (!u) { return null; }
-    return { email: u.email, nom: u.nom, plan: u.plan, whatsapp: u.whatsapp || "", cree: u.cree };
-  }
-  function trouverUtilisateur(email) {
-    assurer();
-    var e = normaliserEmail(email);
-    return lire(CLES.users).filter(function (u) { return u.email === e; })[0] || null;
-  }
-
   var auth = {
-    DEMO_EMAIL: DEMO_EMAIL, DEMO_MDP: DEMO_MDP,
-    utilisateur: function () {
-      var s = lire(CLES.session);
-      return s ? sansSecret(trouverUtilisateur(s.email)) : null;
-    },
+    pret: pret,
+    utilisateur: function () { return etat.user; },
+
     inscrire: function (nom, email, mdp) {
       nom = String(nom || "").trim();
       email = normaliserEmail(email);
       if (nom.length < 2) { return Promise.reject(new Error("Entrez le nom de votre boutique.")); }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { return Promise.reject(new Error("Cette adresse email n'est pas valide.")); }
       if (String(mdp || "").length < 6) { return Promise.reject(new Error("Le mot de passe doit avoir au moins 6 caractères.")); }
-      if (trouverUtilisateur(email)) { return Promise.reject(new Error("Un compte existe déjà avec cet email. Connectez-vous.")); }
-      var sel = Math.random().toString(36).slice(2, 10);
-      return empreinte(sel + mdp).then(function (hash) {
-        var users = lire(CLES.users);
-        users.push({ email: email, nom: nom, sel: sel, hash: hash, plan: "gratuit", whatsapp: "", cree: new Date().toISOString() });
-        ecrire(CLES.users, users);
-        ecrire(CLES.session, { email: email });
-        return auth.utilisateur();
-      });
+      return Promise.resolve().then(function () {
+        return sb().auth.signUp({ email: email, password: mdp, options: { data: { nom: nom } } });
+      }).then(function (res) {
+        verifier(res);
+        if (!res.data.session) {
+          var e = new Error("Compte créé. Un email de confirmation vous a été envoyé : cliquez sur le lien qu'il contient, puis connectez-vous.");
+          e.fr = true;
+          throw e;
+        }
+        return chargerTout(res.data.user);
+      }).catch(function (e) { throw erreur(e); });
     },
+
     connecter: function (email, mdp) {
-      var u = trouverUtilisateur(email);
-      var echec = new Error("Email ou mot de passe incorrect.");
-      if (!u) { return Promise.reject(echec); }
-      return empreinte(u.sel + String(mdp || "")).then(function (hash) {
-        if (hash !== u.hash) { throw echec; }
-        ecrire(CLES.session, { email: u.email });
-        return auth.utilisateur();
-      });
+      return Promise.resolve().then(function () {
+        return sb().auth.signInWithPassword({ email: normaliserEmail(email), password: String(mdp || "") });
+      }).then(function (res) {
+        verifier(res);
+        return chargerTout(res.data.user);
+      }).catch(function (e) { throw erreur(e); });
     },
-    deconnecter: function () { effacer(CLES.session); },
+
+    deconnecter: function () {
+      etat.user = null; etat.liens = []; etat.commandes = [];
+      return Promise.resolve().then(function () { return sb().auth.signOut(); }).catch(function () { /* déjà déconnecté */ });
+    },
+
+    /* Pour les pages vendeur : attend le chargement, renvoie l'utilisateur ou redirige vers la connexion */
     exiger: function () {
-      var u = auth.utilisateur();
-      if (!u) {
-        var page = window.location.pathname.split("/").pop() + window.location.search;
-        window.location.replace("login.html?retour=" + encodeURIComponent(page));
-        return null;
-      }
-      return u;
-    },
-    majProfil: function (champs) {
-      var s = lire(CLES.session);
-      if (!s) { return; }
-      var users = lire(CLES.users).map(function (u) {
-        if (u.email === s.email) { Object.keys(champs).forEach(function (k) { u[k] = champs[k]; }); }
-        return u;
+      return pret().then(function () {
+        if (etat.erreur) { bloquer(etat.erreur); return null; }
+        if (!etat.user) {
+          var page = window.location.pathname.split("/").pop() + window.location.search;
+          window.location.replace("login.html?retour=" + encodeURIComponent(page));
+          return null;
+        }
+        return etat.user;
       });
-      ecrire(CLES.users, users);
+    },
+
+    majProfil: function (champs) {
+      var u = etat.user;
+      var maj = {};
+      if (champs.nom !== undefined) { maj.nom = champs.nom; }
+      if (champs.whatsapp !== undefined) { maj.whatsapp = champs.whatsapp; }
+      return Promise.resolve().then(function () {
+        return sb().from("profiles").update(maj).eq("id", u.id).select("nom, whatsapp, plan, created_at").single();
+      }).then(function (res) {
+        verifier(res);
+        etat.user = versUtilisateur({ id: u.id, email: u.email }, res.data);
+        etat.liens.forEach(function (l) { l.vendeur_nom = res.data.nom; });
+        return etat.user;
+      }).catch(function (e) { throw erreur(e); });
     }
   };
 
   /* =========================================================
-     DONNÉES : liens, commandes, statistiques
+     PHOTOS (stockage Supabase)
      ========================================================= */
-  var donnees = {
-    vendeur: function () { return auth.utilisateur() || sansSecret(trouverUtilisateur(DEMO_EMAIL)); },
-    nomVendeur: function (lien) {
-      var u = lien && lien.proprietaire ? trouverUtilisateur(lien.proprietaire) : null;
-      return u ? u.nom : "le vendeur";
-    },
-    limiteGratuit: LIMITE_GRATUIT,
+  var PREFIXE_PHOTO = "/storage/v1/object/public/" + BUCKET + "/";
+  function cheminPhoto(url) {
+    var i = url ? String(url).indexOf(PREFIXE_PHOTO) : -1;
+    return i === -1 ? null : decodeURIComponent(String(url).slice(i + PREFIXE_PHOTO.length).split("?")[0]);
+  }
+  function supprimerPhoto(url) {
+    var chemin = cheminPhoto(url);
+    if (!chemin) { return Promise.resolve(); }
+    return Promise.resolve().then(function () { return sb().storage.from(BUCKET).remove([chemin]); }).then(function () {}, function () {});
+  }
+  /* Renvoie l'adresse finale de la photo (envoie la nouvelle photo si besoin) */
+  function preparerPhoto(l, ancienneUrl) {
+    var neuve = l.image;
+    if (!neuve) { return Promise.resolve({ url: null, envoyee: false }); }
+    if (String(neuve).indexOf("data:") !== 0) { return Promise.resolve({ url: neuve, envoyee: false }); }
+    var chemin = etat.user.id + "/" + (l.id || slug(l.titre)) + "-" + Date.now() + ".jpg";
+    return fetch(neuve).then(function (r) { return r.blob(); }).then(function (blob) {
+      return sb().storage.from(BUCKET).upload(chemin, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+    }).then(function (res) {
+      verifier(res);
+      return { url: sb().storage.from(BUCKET).getPublicUrl(chemin).data.publicUrl, envoyee: true };
+    });
+  }
 
-    liens: function () { assurer(); return lire(CLES.liens); },
-    liensDe: function (email) {
-      return donnees.liens().filter(function (l) { return l.proprietaire === normaliserEmail(email); });
-    },
-    lien: function (id) {
-      return donnees.liens().filter(function (l) { return l.id === id; })[0] || null;
-    },
-    liensActifsDe: function (email) {
-      return donnees.liensDe(email).filter(function (l) { return l.actif; }).length;
-    },
+  /* =========================================================
+     DONNÉES
+     ========================================================= */
+  function trouver(id) {
+    return etat.liens.filter(function (l) { return l.id === id; })[0] || null;
+  }
+  function remplacerEnCache(lien) {
+    var trouve = false;
+    etat.liens = etat.liens.map(function (x) { if (x.id === lien.id) { trouve = true; return lien; } return x; });
+    if (!trouve) { etat.liens.unshift(lien); }
+  }
+  function insererLien(champs, base, essai) {
+    var id = essai === 1 ? base : base + "-" + essai;
+    var ligne = {}; Object.keys(champs).forEach(function (k) { ligne[k] = champs[k]; }); ligne.id = id;
+    return sb().from("liens").insert(ligne).select().single().then(function (res) {
+      if (res.error && res.error.code === "23505" && essai < 30) { return insererLien(champs, base, essai + 1); }
+      verifier(res);
+      return res.data;
+    });
+  }
+
+  var donnees = {
+    limiteGratuit: LIMITE_GRATUIT,
+    nomVendeur: function (lien) { return (lien && lien.vendeur_nom) || "le vendeur"; },
+
+    /* --- Espace vendeur (données chargées à l'ouverture de la page) --- */
+    liens: function () { return etat.liens.slice(); },
+    liensDe: function () { return etat.liens.slice(); },
+    lien: function (id) { return trouver(id); },
+    liensActifsDe: function () { return etat.liens.filter(function (l) { return l.actif; }).length; },
     peutActiver: function (utilisateur, idExclu) {
       if (utilisateur.plan === "pro") { return true; }
-      var n = donnees.liensDe(utilisateur.email).filter(function (l) { return l.actif && l.id !== idExclu; }).length;
+      var n = etat.liens.filter(function (l) { return l.actif && l.id !== idExclu; }).length;
       return n < LIMITE_GRATUIT;
     },
-    enregistrerLien: function (l, email) {
-      var liens = donnees.liens();
-      if (!l.id) {
-        var base = slug(l.titre), id = base, n = 2;
-        while (liens.some(function (x) { return x.id === id; })) { id = base + "-" + n++; }
-        l.id = id;
-        l.vues = 0;
-        l.actif = l.actif !== false;
-        l.cree = new Date().toISOString();
-        l.proprietaire = normaliserEmail(email || (auth.utilisateur() || {}).email);
-        liens.unshift(l);
-      } else {
-        liens = liens.map(function (x) { return x.id === l.id ? l : x; });
-      }
-      ecrire(CLES.liens, liens);
-      return l;
-    },
-    supprimerLien: function (id) {
-      ecrire(CLES.liens, donnees.liens().filter(function (l) { return l.id !== id; }));
-    },
-    basculerActif: function (id) {
-      var l = donnees.lien(id);
-      if (l) { l.actif = !l.actif; donnees.enregistrerLien(l); }
-      return l;
-    },
-    compterVue: function (id) {
-      var l = donnees.lien(id);
-      if (l) { l.vues = (l.vues || 0) + 1; donnees.enregistrerLien(l); }
+    commandes: function () { return etat.commandes.slice(); },
+    commandesDe: function () { return etat.commandes.slice(); },
+
+    enregistrerLien: function (l) {
+      var existant = l.id ? trouver(l.id) : null;
+      var photo = null;
+      return Promise.resolve().then(function () {
+        return preparerPhoto(l, existant ? existant.image : null);
+      }).then(function (p) {
+        photo = p;
+        var champs = {
+          titre: l.titre, description: l.description || "", prix: l.prix, devise: l.devise,
+          whatsapp: l.whatsapp, paiements: l.paiements, image: p.url, teinte: l.teinte || null,
+          actif: l.actif !== false
+        };
+        if (existant) {
+          return sb().from("liens").update(champs).eq("id", l.id).select().single().then(function (res) { verifier(res); return res.data; });
+        }
+        return insererLien(champs, slug(l.titre), 1);
+      }).then(function (ligne) {
+        var lien = versLien(ligne);
+        remplacerEnCache(lien);
+        if (existant && existant.image && existant.image !== lien.image) { supprimerPhoto(existant.image); }
+        return lien;
+      }).catch(function (e) {
+        if (photo && photo.envoyee) { supprimerPhoto(photo.url); }
+        throw erreur(e);
+      });
     },
 
-    commandes: function () { assurer(); return lire(CLES.commandes); },
-    commandesDe: function (email) {
-      return donnees.commandes().filter(function (c) { return c.proprietaire === normaliserEmail(email); });
+    supprimerLien: function (id) {
+      var l = trouver(id);
+      return Promise.resolve().then(function () {
+        return sb().from("liens").delete().eq("id", id);
+      }).then(function (res) {
+        verifier(res);
+        etat.liens = etat.liens.filter(function (x) { return x.id !== id; });
+        if (l) { supprimerPhoto(l.image); }
+      }).catch(function (e) { throw erreur(e); });
     },
-    ajouterCommande: function (c) {
-      var l = donnees.lien(c.lienId);
-      if (!l) { throw new Error("Lien introuvable"); }
-      var liste = donnees.commandes();
-      var max = liste.reduce(function (m, x) { return Math.max(m, parseInt(x.id.slice(4), 10) || 0); }, 1000);
-      var commande = {
-        id: "CMD-" + (max + 1), lienId: l.id, proprietaire: l.proprietaire, produit: l.titre,
-        prixUnitaire: l.prix, devise: l.devise, quantite: c.quantite, total: l.prix * c.quantite,
-        client: c.client, paiement: c.paiement, statut: "En attente", date: new Date().toISOString()
-      };
-      liste.unshift(commande);
-      ecrire(CLES.commandes, liste);
-      return commande;
+
+    basculerActif: function (id) {
+      var l = trouver(id);
+      if (!l) { return Promise.reject(new Error("Lien introuvable.")); }
+      return Promise.resolve().then(function () {
+        return sb().from("liens").update({ actif: !l.actif }).eq("id", id).select().single();
+      }).then(function (res) {
+        verifier(res);
+        var lien = versLien(res.data);
+        remplacerEnCache(lien);
+        return lien;
+      }).catch(function (e) { throw erreur(e); });
     },
+
     changerStatut: function (id, statut) {
-      if (STATUTS.indexOf(statut) === -1) { return; }
-      ecrire(CLES.commandes, donnees.commandes().map(function (c) {
-        if (c.id === id) { c.statut = statut; }
+      if (STATUTS.indexOf(statut) === -1) { return Promise.reject(new Error("Statut inconnu.")); }
+      var numero = parseInt(String(id).slice(4), 10);
+      return Promise.resolve().then(function () {
+        return sb().from("commandes").update({ statut: statut }).eq("numero", numero).select().single();
+      }).then(function (res) {
+        verifier(res);
+        var c = versCommande(res.data);
+        etat.commandes = etat.commandes.map(function (x) { return x.id === c.id ? c : x; });
         return c;
-      }));
+      }).catch(function (e) { throw erreur(e); });
     },
 
     statsLien: function (id) {
-      var cmds = donnees.commandes().filter(function (c) { return c.lienId === id; });
-      var l = donnees.lien(id);
+      var l = trouver(id);
+      var cmds = etat.commandes.filter(function (c) { return c.lienId === id; });
       return {
-        vues: l ? (l.vues || 0) : 0, commandes: cmds.length,
+        vues: l ? l.vues : 0, commandes: cmds.length,
         ventes: cmds.filter(function (c) { return c.statut !== "En attente"; }).length
       };
     },
-    stats: function (email) {
+    stats: function () {
       var TAUX_USD = { USD: 1, EUR: 1.08, XOF: 0.00167, CDF: 0.00036 }; /* taux indicatifs */
-      var cmds = email ? donnees.commandesDe(email) : donnees.commandes();
-      var liens = email ? donnees.liensDe(email) : donnees.liens();
       var parDevise = {}, totalUSD = 0;
-      cmds.forEach(function (c) {
+      etat.commandes.forEach(function (c) {
         if (c.statut === "En attente") { return; }
         parDevise[c.devise] = (parDevise[c.devise] || 0) + c.total;
         totalUSD += c.total * (TAUX_USD[c.devise] || 0);
       });
       return {
-        commandes: cmds.length,
-        enAttente: cmds.filter(function (c) { return c.statut === "En attente"; }).length,
-        liensActifs: liens.filter(function (l) { return l.actif; }).length,
+        commandes: etat.commandes.length,
+        enAttente: etat.commandes.filter(function (c) { return c.statut === "En attente"; }).length,
+        liensActifs: etat.liens.filter(function (l) { return l.actif; }).length,
         ventesParDevise: parDevise, totalEstimeUSD: totalUSD
       };
     },
 
-    reinitialiser: function () {
-      var g = graine();
-      ecrire(CLES.users, g.users);
-      ecrire(CLES.liens, g.liens);
-      ecrire(CLES.commandes, g.commandes);
-      effacer(CLES.session);
+    /* --- Pages publiques (clients, sans compte) --- */
+    lienPublic: function (id) {
+      return Promise.resolve().then(function () {
+        return sb().rpc("lien_public", { p_id: id });
+      }).then(function (res) {
+        verifier(res);
+        return res.data ? versLien(res.data) : null;
+      }).catch(function (e) { throw erreur(e); });
+    },
+    compterVue: function (id) {
+      return Promise.resolve().then(function () { return sb().rpc("compter_vue", { p_id: id }); }).then(function () {}, function () {});
+    },
+    passerCommande: function (c) {
+      return Promise.resolve().then(function () {
+        return sb().rpc("passer_commande", {
+          p_lien: c.lienId, p_quantite: c.quantite, p_nom: c.client.nom,
+          p_tel: c.client.telephone, p_adresse: c.client.adresse, p_paiement: c.paiement
+        });
+      }).then(function (res) {
+        verifier(res);
+        return versCommande(res.data);
+      }).catch(function (e) { throw erreur(e); });
     }
   };
 
@@ -451,7 +533,7 @@
   }
 
   window.PayLink = {
-    toast: toast, prix: prix, copier: copier, copierLien: copierLien, confirmer: confirmer,
+    toast: toast, prix: prix, copier: copier, copierLien: copierLien, confirmer: confirmer, bloquer: bloquer,
     lienPartage: lienPartage, visuel: visuel, dateCourte: dateCourte,
     redimensionnerImage: redimensionnerImage,
     STATUTS: STATUTS, auth: auth, donnees: donnees
